@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>晨桌早午餐 溫暖木頭版</title>
-<meta name="claude:search" content="一家虛構西式早午餐店的一頁式網站範例，溫暖木頭色調版本。胡桃木棕色色塊搭配燕麥色布紋底，大張餐點照片、最新消息、左側分類欄的菜單，點餐點會跳出大圖介紹並可左右切換，右側有浮動社群按鈕。像溫馨咖啡廳或早午餐連鎖店官網，另有深色高級版可切換。">
+<meta name="claude:search" content="一家虛構西式早午餐店的一頁式網站範例，溫暖木頭色調版本。胡桃木棕色色塊搭配燕麥色布紋底，大張餐點照片、最新消息、左側分類欄的菜單，點餐點會跳出大圖介紹並可左右切換，可以選口味、替每一份餐點寫備註、加入購物車，再用 LINE 送出外帶或內用訂單，右側有浮動社群按鈕。像溫馨咖啡廳或早午餐連鎖店官網，另有深色高級版可切換。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
@@ -89,7 +89,8 @@ nav ul a:hover{color:var(--honey)}
 
 /* 菜單：左側分類欄 + 右側分類卡 */
 .menuwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
-.side-cats{position:sticky;top:96px;border-left:4px solid var(--honey);padding-left:6px}
+aside{position:sticky;top:96px}
+.side-cats{border-left:4px solid var(--honey);padding-left:6px}
 .side-cats button{display:flex;justify-content:space-between;width:100%;font:inherit;font-weight:500;text-align:left;min-height:46px;padding:0 14px;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:8px}
 .side-cats button span{color:var(--muted)}
 .side-cats button[aria-pressed=true]{background:var(--wood);color:#fbf1e4;font-weight:700}
@@ -98,6 +99,7 @@ nav ul a:hover{color:var(--honey)}
 .legend span{display:flex;gap:8px;align-items:center}
 @media(max-width:820px){
   .menuwrap{grid-template-columns:minmax(0,1fr)}
+  aside{position:static}
   .side-cats{position:sticky;top:62px;z-index:3;border:0;padding:8px 0;background:var(--paper);display:flex;gap:8px;overflow-x:auto}
   .side-cats button{flex:none;width:auto;border:2px solid var(--line);border-radius:999px;gap:8px}
   .legend{display:none}
@@ -138,7 +140,14 @@ dialog::backdrop{background:rgba(25,16,10,.72)}
 .arrow{position:absolute;top:50%;translate:0 -50%;width:52px;height:88px;border:2px solid rgba(255,255,255,.8);background:rgba(51,36,26,.4);color:#fff;font-size:26px;cursor:pointer;border-radius:10px}
 .arrow.l{left:-70px}.arrow.r{right:-70px}
 @media(max-width:1080px){.arrow{top:auto;bottom:-70px;translate:none;height:52px}.arrow.l{left:0}.arrow.r{right:0}dialog{margin-block:5vh 12vh}}
-@media(max-width:700px){.dlg{grid-template-columns:minmax(0,1fr)}.dlg img{border-radius:22px 22px 0 0;aspect-ratio:4/3}}
+@media(max-width:700px){
+  .dlg{grid-template-columns:minmax(0,1fr)}
+  .dlg img{border-radius:22px 22px 0 0;aspect-ratio:4/3;height:auto}
+  #dlg{overflow:auto;max-height:calc(100% - 24px);margin-block:12px}
+  .dlg .body{max-height:none;overflow:visible}
+  .x{top:10px;right:10px}
+  .arrow{display:none}
+}
 
 /* 故事 */
 .story{background:var(--wood);color:#fbf1e4}
@@ -174,8 +183,81 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .float .line{background:#06c755}
 .float .up{background:var(--honey);color:#33241a;opacity:0;pointer-events:none;transition:opacity .3s}
 .float .up.on{opacity:1;pointer-events:auto}
-@media(max-width:600px){.float{top:auto;bottom:76px;translate:none}.float .ig,.float .fb{display:none}}
+@media(max-width:600px){.float{top:auto;bottom:84px;translate:none}.float .ig,.float .fb{display:none}}
 .switch{position:fixed;right:16px;bottom:16px;z-index:9;background:#111;color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px}
+
+/* ===== 點餐功能 ===== */
+.item{display:flex;flex-direction:column}
+.item .open{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:14px}
+.item .open:hover img{transform:scale(1.06)}
+.item .open:hover .ph::after,.item .open:focus-visible .ph::after{opacity:1}
+.add{margin-top:10px;min-height:44px;border-radius:999px;border:2px solid var(--wood);background:none;color:var(--ink);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.add:hover{background:var(--wood);color:#fbf1e4}
+:root[data-theme=dark] .add{border-color:var(--honey)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .add{border-color:var(--honey)}}
+
+/* 介紹視窗裡的點餐區 */
+.dlg .body{max-height:min(86vh,760px);overflow:auto}
+.dlg img{max-height:min(86vh,760px)}
+.opt{border:0;margin:0;padding:0}
+.opt legend{font-weight:900;margin-bottom:6px;padding:0}
+.opt legend small{font-weight:400;color:var(--muted);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--line);border-radius:999px;cursor:pointer;font-weight:500}
+.chip input:checked+span{background:var(--wood);border-color:var(--wood);color:#fbf1e4}
+.chip input:focus-visible+span{outline:3px solid var(--honey);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:900}
+.field small{font-weight:400;color:var(--muted)}
+textarea,input[type=text],input[type=tel],select{font:16px "Noto Sans TC",sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);width:100%}
+textarea{min-height:64px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
+.buy{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.qty{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:999px}
+.qty button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;font-weight:900;cursor:pointer;border-radius:50%}
+.qty output{min-width:28px;text-align:center;font-weight:900}
+.buy .btn{flex:1;min-width:180px}
+
+/* 購物車按鈕 */
+.cartbar{position:fixed;right:16px;bottom:16px;z-index:9;display:none;align-items:center;gap:12px;min-height:56px;padding:0 22px;border-radius:999px;border:0;background:var(--honey);color:#33241a;font:900 16px "Noto Sans TC",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+.cartbar.on{display:inline-flex}
+.cartbar b{background:#33241a;color:var(--honey);border-radius:999px;min-width:28px;height:28px;display:grid;place-items:center;font-size:14px;padding:0 6px}
+@media(max-width:600px){.cartbar{left:12px;right:12px;bottom:12px;justify-content:center}}
+.switch{right:auto;left:16px}
+@media(max-width:600px){.switch{bottom:auto;top:auto;display:none}}
+
+/* 購物車視窗（右側抽屜） */
+#cart{margin:0 0 0 auto;height:100%;max-height:100%;width:min(480px,100%);border-radius:0;overflow:auto}
+.cartin{padding:22px clamp(18px,4vw,30px) 40px;display:flex;flex-direction:column;gap:18px}
+.cartin header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cartin h3{font-size:26px}
+.close{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--ink);font-size:20px;cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+.lines{list-style:none;margin:0;padding:0}
+.line{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line);align-items:start}
+.line img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.line h4{margin:0;font-size:16px}
+.line ul{margin:4px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.line li.nt{color:var(--wood2);font-weight:700}
+:root[data-theme=dark] .line li.nt{color:var(--honey)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .line li.nt{color:var(--honey)}}
+.line .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.line .r b{white-space:nowrap}
+.line .qty button{width:34px;height:34px;font-size:16px}
+.line .del{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:4px}
+.sum{display:flex;justify-content:space-between;font-size:20px;font-weight:900}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg .chip span{width:100%;justify-content:center}
+.est{background:var(--oat);border-radius:14px;padding:14px 16px;font-size:15px}
+.est b{color:var(--wood2)}
+:root[data-theme=dark] .est b{color:var(--honey)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .est b{color:var(--honey)}}
+.preview{white-space:pre-wrap;background:var(--paper);border:2px dashed var(--line);border-radius:14px;padding:14px;font-size:14px;line-height:1.6;margin:0;font-family:inherit}
+.send{display:grid;gap:10px}
+.send .btn{width:100%}
+.lineg{background:#06c755;border-color:#06c755;color:#fff}
+.err{color:#b3261e;font-weight:700;margin:0}
+.hint{font-size:13px;color:var(--muted);margin:0}
 </style>
 </head>
 <body>
@@ -187,7 +269,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <a class="logo" href="#top"><b>晨桌</b><span>Morning Table</span></a>
     <ul>
       <li><a href="#news">最新消息</a></li>
-      <li><a href="#menu">菜單</a></li>
+      <li><a href="#menu">線上點餐</a></li>
       <li><a href="#story">我們的堅持</a></li>
       <li><a href="#visit">來店資訊</a></li>
     </ul>
@@ -240,7 +322,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div class="head">
       <span class="hand">Menu</span>
       <h2>完整菜單</h2>
-      <p>所有餐點現點現做。點任何一道菜，可以看大圖和介紹。</p>
+      <p>按「＋ 加入」選口味、寫備註，加進購物車後用 LINE 送出訂單。</p>
     </div>
     <div class="menuwrap">
       <aside>
@@ -293,7 +375,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   </div>
 </section>
 
-<footer><div class="wrap"><span>© 晨桌 Morning Table</span><span>網站設計：你的名字</span></div></footer>
+<footer><div class="wrap"><span>© 晨桌 Morning Table</span><span><a href="dark.html">深色版</a>　網站設計：你的名字</span></div></footer>
 
 <!-- 點餐點時跳出的介紹視窗 -->
 <dialog id="dlg" aria-label="餐點介紹">
@@ -311,13 +393,69 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <button type="button" class="up" id="up" aria-label="回到頂端">TOP</button>
 </div>
 
+
+<!-- 購物車按鈕（有東西才出現） -->
+<button type="button" class="cartbar" id="cartbar" aria-label="打開購物車">購物車 <b id="cartn">0</b> <span id="cartt">$0</span></button>
+
+<!-- 購物車 + 結帳 -->
+<dialog id="cart" aria-label="購物車">
+  <div class="cartin">
+    <header><h3>我的訂單</h3><button type="button" class="close" id="cartx" aria-label="關閉">×</button></header>
+    <p class="empty" id="empty">購物車是空的，先去菜單挑幾樣吧！</p>
+    <ul class="lines" id="lines"></ul>
+    <div id="checkout">
+      <div class="sum"><span>合計</span><span id="total">$0</span></div>
+
+      <fieldset class="opt"><legend>用餐方式</legend>
+        <div class="seg">
+          <label class="chip"><input type="radio" name="mode" id="m-out" value="外帶" checked><span>外帶自取</span></label>
+          <label class="chip"><input type="radio" name="mode" id="m-in" value="內用"><span>內用</span></label>
+        </div>
+      </fieldset>
+
+      <label class="field" id="f-time">取餐時間
+        <select id="ptime"></select>
+      </label>
+      <label class="field" id="f-table" hidden>桌號 <small>看桌上的號碼牌</small>
+        <input type="text" id="table" inputmode="numeric" placeholder="例如 5">
+      </label>
+      <label class="field">姓名
+        <input type="text" id="cname" autocomplete="name" placeholder="取餐時叫號用">
+      </label>
+      <label class="field">電話 <small>選填，有問題時聯絡你</small>
+        <input type="tel" id="cphone" autocomplete="tel" placeholder="0912-345-678">
+      </label>
+      <label class="field">整張單備註 <small>例如：不需要餐具。個別餐點的要求請寫在那道菜裡</small>
+        <textarea id="onote"></textarea>
+      </label>
+
+      <div class="est" id="est"></div>
+
+      <div class="field">訂單內容預覽
+        <pre class="preview" id="preview"></pre>
+      </div>
+      <p class="err" id="err" hidden></p>
+      <div class="send">
+        <a class="btn lineg" id="sendline" href="#" target="_blank" rel="noopener">用 LINE 送出訂單</a>
+        <button type="button" class="btn" id="copy">複製訂單文字</button>
+        <p class="hint">按下後會打開 LINE，訂單內容已經幫你打好，按「傳送」就完成了。範例店家的 LINE 帳號是示範用。</p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <a class="switch" href="dark.html">切換：深色高級版 →</a>
 
 <script src="shop.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
-  const { menu, cats } = SHOP;
+  const { menu, cats, optionSets, hours } = SHOP;
+  const byName = n => menu.find(m => m.name === n);
+  // 客人輸入的文字要先「跳脫」，避免被當成 HTML 執行
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pad = n => String(n).padStart(2, "0");
+  const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
   // ---- 小圖示（人氣 / 主廚推薦 / 蛋奶素） ----
   const icon = {
@@ -342,10 +480,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <div class="t"><small><b>${n.type}</b>${n.date}</small><h3>${n.title}</h3></div>
     </a>`).join("");
 
-  // ---- 菜單：左側分類（含數量）+ 分類卡 ----
+  // ---- 菜單：左側分類 + 分類卡 ----
   let current = "全部";
-  let shown = [];   // 目前畫面上的品項順序，給視窗左右切換用
-  function draw() {
+  let shown = [];
+  function drawMenu() {
     const tabs = [{name:"全部", n:menu.length}, ...cats.map(c => ({name:c.name, n:menu.filter(m => m.cat === c.name).length}))];
     $("tabs").innerHTML = tabs.map((t, i) =>
       `<button type="button" id="tab-${i}" data-cat="${t.name}" aria-pressed="${t.name === current}">${t.name}<span>(${t.n})</span></button>`).join("");
@@ -357,12 +495,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <p>${c.desc}</p>
         <div class="items">
           ${menu.filter(m => m.cat === c.name).map(m => `
-            <button type="button" class="item" data-name="${m.name}">
-              <div class="ph"><img src="img/${m.img}.jpg" alt="${m.name}"></div>
-              <h4>${m.name}<b>$${m.price}</b></h4>
-              <small>${m.en}</small>
-              <div class="marks">${marks(m)}</div>
-            </button>`).join("")}
+            <div class="item">
+              <button type="button" class="open" data-name="${m.name}">
+                <div class="ph"><img src="img/${m.img}.jpg" alt="${m.name}"></div>
+                <h4>${m.name}<b>$${m.price}</b></h4>
+                <small>${m.en}</small>
+                <div class="marks">${marks(m)}</div>
+              </button>
+              <button type="button" class="add" data-name="${m.name}">＋ 加入</button>
+            </div>`).join("")}
         </div>
       </div>`).join("");
   }
@@ -370,15 +511,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     const b = e.target.closest("button");
     if (!b) return;
     current = b.dataset.cat;
-    draw();
+    drawMenu();
   });
-  draw();
+  drawMenu();
 
-  // ---- 介紹視窗：大圖、介紹、左右切換 ----
+  // ================= 餐點視窗：介紹 + 選項 + 備註 + 加入購物車 =================
   const dlg = $("dlg");
-  let idx = 0, list = menu;
-  function show() {
+  let idx = 0, list = menu, qty = 1;
+  function show(focusOrder) {
     const m = list[idx];
+    qty = 1;
+    const groups = optionSets[m.opts] || [];
     $("dlgbody").innerHTML = `
       <img src="img/${m.img}.jpg" alt="${m.name}">
       <div class="body">
@@ -388,34 +531,228 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <div class="price">NT$ ${m.price}</div>
         <p>${m.story}</p>
         <p><b>內容：</b>${m.desc}</p>
+        ${groups.map((g, gi) => `
+          <fieldset class="opt"><legend>${g.name}<small>${g.multi ? "可複選" : "單選"}</small></legend>
+            <div class="chips">${g.choices.map((c, ci) => `
+              <label class="chip"><input type="${g.multi ? "checkbox" : "radio"}" name="g${gi}" id="o${gi}-${ci}" value="${c}" ${!g.multi && ci === 0 ? "checked" : ""}><span>${c}</span></label>`).join("")}
+            </div>
+          </fieldset>`).join("")}
+        <label class="field">這一份的備註 <small>只會套用在這道菜，例如：培根不要烤焦</small>
+          <textarea id="inote" maxlength="80"></textarea>
+        </label>
+        <div class="buy">
+          <div class="qty"><button type="button" id="qm" aria-label="減少">−</button><output id="qv">1</output><button type="button" id="qp" aria-label="增加">＋</button></div>
+          <button type="button" class="btn h" id="addcart">加入購物車 · $${m.price}</button>
+        </div>
         <span class="count">${m.cat}　${idx + 1} / ${list.length}</span>
       </div>`;
+    if (focusOrder) requestAnimationFrame(() => $("inote").scrollIntoView({block:"nearest"}));
   }
-  function open(name, from) {
+  function openItem(name, from, focusOrder) {
     list = from;
     idx = Math.max(0, list.findIndex(m => m.name === name));
-    show();
+    show(focusOrder);
     if (!dlg.open) dlg.showModal();
   }
   const step = d => { idx = (idx + d + list.length) % list.length; show(); };
+
   $("list").addEventListener("click", e => {
-    const b = e.target.closest(".item");
-    if (b) open(b.dataset.name, shown);
+    const b = e.target.closest(".open,.add");
+    if (b) openItem(b.dataset.name, shown, b.classList.contains("add"));
   });
-  document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => open(b.dataset.name, menu)));
+  document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => openItem(b.dataset.name, menu)));
   $("prev").addEventListener("click", () => step(-1));
   $("next").addEventListener("click", () => step(1));
   $("dlgx").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });   // 點旁邊暗處關閉
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener("keydown", e => {
+    if (/TEXTAREA|INPUT/.test(e.target.tagName)) return;   // 打字時不要切換餐點
     if (e.key === "ArrowLeft") step(-1);
     if (e.key === "ArrowRight") step(1);
   });
+  // 數量、加入購物車
+  $("dlgbody").addEventListener("click", e => {
+    const m = list[idx];
+    if (e.target.id === "qm" || e.target.id === "qp") {
+      qty = Math.min(20, Math.max(1, qty + (e.target.id === "qp" ? 1 : -1)));
+      $("qv").textContent = qty;
+      $("addcart").textContent = `加入購物車 · $${m.price * qty}`;
+    }
+    if (e.target.id === "addcart") {
+      const picked = [...$("dlgbody").querySelectorAll(".chip input:checked")].map(i => i.value);
+      addToCart(m.name, picked, $("inote").value.trim(), qty);
+      dlg.close();
+    }
+  });
 
-  // ---- 回到頂端按鈕：往下捲才出現 ----
+  // ================= 購物車 =================
+  // 每一行 = 同一道菜 + 同樣的選項 + 同樣的備註。只要有一點不同，就是另一行。
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem("mt-cart") || "[]").filter(l => byName(l.name)); } catch (e) {}
+  const save = () => { try { localStorage.setItem("mt-cart", JSON.stringify(cart)); } catch (e) {} };
+
+  function addToCart(name, opts, note, n) {
+    const key = name + "|" + opts.join("/") + "|" + note;
+    const same = cart.find(l => l.key === key);
+    if (same) same.qty = Math.min(20, same.qty + n);
+    else cart.push({key, name, opts, note, qty:n});
+    save(); drawCart();
+    const bar = $("cartbar");
+    bar.animate?.([{transform:"scale(1.12)"}, {transform:"scale(1)"}], {duration:300});
+  }
+
+  // ---- 製作時間估算 ----
+  // 廚房：最久的那道 + 其他每份多 2 分鐘；飲料台：每杯 1.5 分鐘；兩邊同時做，取比較久的
+  function prepMinutes() {
+    const k = [], d = [];
+    cart.forEach(l => { const m = byName(l.name); for (let i = 0; i < l.qty; i++) (m.station === "drink" ? d : k).push(m.prep); });
+    const kitchen = k.length ? Math.max(...k) + (k.length - 1) * 2 : 0;
+    const drink = d.length ? Math.max(...d) + (d.length - 1) * 1.5 : 0;
+    return Math.ceil(Math.max(kitchen, drink));
+  }
+
+  // ---- 取餐時間選項：今天營業時間內、每 10 分鐘一格 ----
+  function timeSlots() {
+    const now = new Date();
+    const slots = [];
+    for (let off = 0; off < 7 && slots.length === 0; off++) {
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off);
+      const h = hours[(day.getDay() + 6) % 7][1];
+      if (h === "公休") continue;
+      const [a, b] = h.split("–").map(s => s.trim().split(":").map(Number));
+      const open = new Date(day); open.setHours(a[0], a[1], 0, 0);
+      const close = new Date(day); close.setHours(b[0], b[1], 0, 0);
+      const earliest = new Date(Math.max(open, now.getTime() + Math.max(15, prepMinutes() + 5) * 60000));
+      const t = new Date(Math.ceil(earliest / 600000) * 600000);
+      for (; t < close; t.setMinutes(t.getMinutes() + 10)) slots.push(new Date(t));
+    }
+    return slots;
+  }
+  const dayLabel = d => {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const diff = Math.round((new Date(d).setHours(0, 0, 0, 0) - today) / 86400000);
+    return diff === 0 ? "今天" : diff === 1 ? "明天" : `${d.getMonth() + 1}/${d.getDate()}`;
+  };
+  function fillTimes() {
+    const sel = $("ptime"), keep = sel.value;
+    const slots = timeSlots();
+    sel.innerHTML = slots.map(d => `<option value="${d.getTime()}">${dayLabel(d)} ${hm(d)}</option>`).join("")
+      || `<option value="">目前沒有可預約的時段</option>`;
+    if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  }
+
+  // 訂單編號：日期 + 時間 + 2 位隨機數，例如 1220-0815-37
+  let orderNo = "";
+  const newOrderNo = () => { const d = new Date(); orderNo = `${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}-${pad(Math.floor(Math.random() * 100))}`; };
+
+  function drawCart() {
+    const n = cart.reduce((s, l) => s + l.qty, 0);
+    const total = cart.reduce((s, l) => s + byName(l.name).price * l.qty, 0);
+    $("cartbar").classList.toggle("on", n > 0);
+    $("cartn").textContent = n;
+    $("cartt").textContent = `$${total}`;
+    $("empty").hidden = n > 0;
+    $("checkout").hidden = n === 0;
+    $("total").textContent = `$${total}`;
+    $("lines").innerHTML = cart.map((l, i) => {
+      const m = byName(l.name);
+      return `<li class="line">
+        <img src="img/${m.img}.jpg" alt="">
+        <div><h4>${m.name}</h4><ul>
+          ${l.opts.length ? `<li>${esc(l.opts.join("、"))}</li>` : ""}
+          ${l.note ? `<li class="nt">備註：${esc(l.note)}</li>` : ""}
+        </ul></div>
+        <div class="r"><b>$${m.price * l.qty}</b>
+          <div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="減少">−</button><output>${l.qty}</output><button type="button" data-i="${i}" data-d="1" aria-label="增加">＋</button></div>
+          <button type="button" class="del" data-i="${i}">刪除</button>
+        </div></li>`;
+    }).join("");
+    if (n) { fillTimes(); updateOrder(); }
+  }
+  $("lines").addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]");
+    if (!b) return;
+    const l = cart[b.dataset.i];
+    if (b.classList.contains("del")) cart.splice(b.dataset.i, 1);
+    else { l.qty += Number(b.dataset.d); if (l.qty < 1) cart.splice(b.dataset.i, 1); }
+    save(); drawCart();
+  });
+
+  // ---- 組出訂單訊息 ----
+  function buildMessage() {
+    const mode = $("m-in").checked ? "內用" : "外帶";
+    const prep = prepMinutes();
+    const total = cart.reduce((s, l) => s + byName(l.name).price * l.qty, 0);
+    const lines = [`【晨桌 ${mode}訂單】#${orderNo}`];
+    let est;
+    if (mode === "外帶") {
+      const t = new Date(Number($("ptime").value));
+      const start = new Date(t.getTime() - prep * 60000);
+      lines.push(`取餐時間：${dayLabel(t)} ${hm(t)}`, `建議開始製作：${hm(start)}（約 ${prep} 分鐘）`);
+      est = `預計製作約 <b>${prep} 分鐘</b>。店家會在 <b>${hm(start)}</b> 開始準備，<b>${dayLabel(t)} ${hm(t)}</b> 來拿剛剛好。`;
+    } else {
+      lines.push(`桌號：${$("table").value.trim() || "（未填）"}`, `預計製作：約 ${prep} 分鐘`);
+      est = `送出後大約 <b>${prep} 分鐘</b>會送到你的桌上。`;
+    }
+    lines.push(`姓名：${$("cname").value.trim() || "（未填）"}`);
+    if ($("cphone").value.trim()) lines.push(`電話：${$("cphone").value.trim()}`);
+    lines.push("────────────");
+    cart.forEach((l, i) => {
+      const m = byName(l.name);
+      lines.push(`${i + 1}. ${m.name} ×${l.qty}　$${m.price * l.qty}`);
+      if (l.opts.length) lines.push(`　・${l.opts.join("／")}`);
+      if (l.note) lines.push(`　・備註：${l.note}`);
+    });
+    lines.push("────────────", `共 ${cart.reduce((s, l) => s + l.qty, 0)} 份，合計 $${total}`);
+    if ($("onote").value.trim()) lines.push(`整單備註：${$("onote").value.trim()}`);
+    return {text: lines.join("\n"), est};
+  }
+  function check() {
+    if (!$("cname").value.trim()) return "請填寫姓名，取餐時才叫得到你。";
+    if ($("m-out").checked && !$("ptime").value) return "目前沒有可預約的取餐時段。";
+    if ($("m-in").checked && !$("table").value.trim()) return "請填寫桌號。";
+    return "";
+  }
+  function updateOrder() {
+    const inside = $("m-in").checked;
+    $("f-time").hidden = inside;
+    $("f-table").hidden = !inside;
+    const {text, est} = buildMessage();
+    $("preview").textContent = text;     // textContent：客人打的字只當文字，不當 HTML
+    $("est").innerHTML = est;
+    if (!$("err").hidden) { const m = check(); $("err").hidden = !m; $("err").textContent = m; }   // 填好了就把錯誤訊息拿掉
+    $("sendline").href = `https://line.me/R/oaMessage/${encodeURIComponent(SHOP.line)}/?${encodeURIComponent(text)}`;
+  }
+  $("checkout").addEventListener("input", updateOrder);
+  $("checkout").addEventListener("change", updateOrder);
+  $("sendline").addEventListener("click", e => {
+    const msg = check();
+    $("err").hidden = !msg;
+    $("err").textContent = msg;
+    if (msg) { e.preventDefault(); return; }
+    updateOrder();
+  });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("preview").textContent); $("copy").textContent = "已複製 ✓"; }
+    catch (e) { $("copy").textContent = "無法自動複製，請手動選取上面的文字"; }
+    setTimeout(() => $("copy").textContent = "複製訂單文字", 2500);
+  });
+
+  // 打開 / 關閉購物車
+  const cartDlg = $("cart");
+  $("cartbar").addEventListener("click", () => { newOrderNo(); drawCart(); $("err").hidden = true; cartDlg.showModal(); });
+  $("cartx").addEventListener("click", () => cartDlg.close());
+  cartDlg.addEventListener("click", e => { if (e.target === cartDlg) cartDlg.close(); });
+  newOrderNo();
+  drawCart();
+
+  // ---- 回到頂端 ----
   const up = $("up");
   addEventListener("scroll", () => up.classList.toggle("on", scrollY > 600), {passive:true});
   up.addEventListener("click", () => scrollTo({top:0}));
+
+  addEventListener("claude:export", e => e.detail.setRows("#list",
+    menu.map(m => ({分類: m.cat, 品項: m.name, 英文: m.en, 說明: m.desc, 價格: m.price}))));
 }
 </script>
 </body>
