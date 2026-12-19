@@ -2,6 +2,10 @@
 
 西式早午餐店的網站範例（作品集練習用），包含線上點餐和廚房訂單看板。
 
+- 網站：https://morning-table.jimmyke168.workers.dev （Cloudflare，推上 GitHub 會自動部署）
+- 服務介紹：https://morning-table.jimmyke168.workers.dev/services.html
+- 舊網址 GitHub Pages 會自動轉到上面的網址
+
 | 檔案 | 用途 |
 |---|---|
 | `index.html` | 店家網站（溫暖木頭版），含購物車與線上點餐 |
