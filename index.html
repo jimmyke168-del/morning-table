@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晨桌早午餐 溫暖木頭版</title>
+<meta name="claude:search" content="一家虛構西式早午餐店的一頁式網站範例，溫暖木頭色調版本。胡桃木棕色色塊搭配燕麥色布紋底，大張餐點照片、最新消息、左側分類欄的菜單，點餐點會跳出大圖介紹並可左右切換，右側有浮動社群按鈕。像溫馨咖啡廳或早午餐連鎖店官網，另有深色高級版可切換。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --wood:#5a3a24;--wood2:#7a5236;--oat:light-dark(#efe4d4,#2a1f17);--paper:light-dark(#faf5ee,#1d1611);--card:light-dark(#fff,#261c15);
+  --ink:light-dark(#33241a,#f1e6d8);--muted:light-dark(#76604f,#c4b09c);--line:light-dark(#dccbb5,#4a3829);--honey:#e7a93b;
+  --accent:light-dark(#7a5236,#e7a93b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* 布紋底：兩層細線交錯，模仿亞麻桌布 */
+body{margin:0;color:var(--ink);font:16px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;
+  background:var(--paper) repeating-linear-gradient(0deg,transparent 0 3px,light-dark(rgba(90,58,36,.035),rgba(255,255,255,.02)) 3px 4px),
+  repeating-linear-gradient(90deg,transparent 0 3px,light-dark(rgba(90,58,36,.035),rgba(255,255,255,.02)) 3px 4px)}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:900}
+.hand{font-family:Caveat,cursive;font-weight:700;font-size:28px;line-height:1;color:var(--honey)}
+.band{padding-block:clamp(52px,7vw,104px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1200px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid currentColor;background:none;font-size:16px;cursor:pointer;color:inherit;font-family:inherit}
+.btn.h{background:var(--honey);border-color:var(--honey);color:#33241a}
+.btn.w{background:var(--wood);border-color:var(--wood);color:#fbf1e4}
+a:focus-visible,button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
+
+.top{background:#33241a;color:#ead9c4;font-size:14px;padding:8px max(5vw,16px)}
+.top .wrap{display:flex;justify-content:space-between;gap:6px 20px;flex-wrap:wrap}
+.top a{color:var(--honey);font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--wood);color:#fbf1e4;box-shadow:0 2px 0 var(--honey)}
+nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{text-decoration:none;display:flex;align-items:baseline;gap:10px}
+.logo b{font-size:24px;font-weight:900}
+.logo span{font-family:Caveat,cursive;font-size:24px;color:var(--honey)}
+nav ul{display:flex;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
+nav ul a{display:block;padding:12px 14px;text-decoration:none;font-weight:500}
+nav ul a:hover{color:var(--honey)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);background:var(--wood);color:#fbf1e4;min-height:min(620px,78vh)}
+.hero .txt{padding:clamp(40px,6vw,88px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center;background:var(--wood) repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.05) 46px 48px)}
+.hero h1{font-size:clamp(38px,5vw,62px);margin:14px 0 20px}
+.hero p{font-size:17px;color:#e6d3bd;max-width:25em;margin:0 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero img{width:100%;height:100%;object-fit:cover}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero img{aspect-ratio:4/3;order:-1}}
+
+.head{text-align:center;margin-bottom:clamp(28px,4vw,48px)}
+.head h2{font-size:clamp(30px,4vw,46px);margin-top:6px}
+.head p{color:var(--muted);margin:12px auto 0;max-width:32em}
+
+/* 最新消息 */
+.news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}
+@media(max-width:820px){.news{grid-template-columns:minmax(0,1fr)}}
+.post{background:var(--card);border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line)}
+.post .pic{position:relative;aspect-ratio:16/10;overflow:hidden}
+.post .pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.post .more{position:absolute;inset:0;display:grid;place-items:center;background:rgba(51,36,26,.55);opacity:0;transition:opacity .3s}
+.post .more span{width:104px;height:104px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.post:hover .more,.post:focus-visible .more{opacity:1}
+.post:hover img{transform:scale(1.05)}
+.post div.t{padding:18px 20px 22px}
+.post small{display:flex;gap:10px;align-items:center;color:var(--muted)}
+.post small b{background:var(--honey);color:#33241a;padding:0 10px;border-radius:999px;font-size:12px}
+.post h3{font-size:19px;margin-top:8px;line-height:1.4}
+.news-note{text-align:center;font-size:13px;color:var(--muted);margin-top:18px}
+
+/* 招牌 */
+.sig{background:var(--oat)}
+.sig .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,2.5vw,28px)}
+.sig .side{display:grid;gap:clamp(16px,2.5vw,28px)}
+.pick{position:relative;border-radius:18px;overflow:hidden;background:#33241a;color:#fff;min-height:240px;border:0;padding:0;font:inherit;text-align:left;cursor:pointer;width:100%}
+.pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.pick:hover img{transform:scale(1.04)}
+.pick div{position:absolute;left:0;right:0;bottom:0;padding:60px 24px 22px;background:linear-gradient(transparent,rgba(30,18,10,.85))}
+.pick h3{font-size:clamp(22px,2.6vw,30px)}
+.pick p{margin:4px 0 0;color:#ecdcc8}
+.pick .pr{position:absolute;top:18px;left:18px;background:var(--honey);color:#33241a;font-weight:900;padding:6px 14px;border-radius:999px}
+.pick.big{min-height:520px}
+@media(max-width:820px){.sig .grid{grid-template-columns:minmax(0,1fr)}.pick.big{min-height:360px}}
+
+/* 菜單：左側分類欄 + 右側分類卡 */
+.menuwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.side-cats{position:sticky;top:96px;border-left:4px solid var(--honey);padding-left:6px}
+.side-cats button{display:flex;justify-content:space-between;width:100%;font:inherit;font-weight:500;text-align:left;min-height:46px;padding:0 14px;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:8px}
+.side-cats button span{color:var(--muted)}
+.side-cats button[aria-pressed=true]{background:var(--wood);color:#fbf1e4;font-weight:700}
+.side-cats button[aria-pressed=true] span{color:var(--honey)}
+.legend{display:flex;flex-direction:column;gap:6px;margin-top:22px;padding-left:14px;font-size:14px;color:var(--muted)}
+.legend span{display:flex;gap:8px;align-items:center}
+@media(max-width:820px){
+  .menuwrap{grid-template-columns:minmax(0,1fr)}
+  .side-cats{position:sticky;top:62px;z-index:3;border:0;padding:8px 0;background:var(--paper);display:flex;gap:8px;overflow-x:auto}
+  .side-cats button{flex:none;width:auto;border:2px solid var(--line);border-radius:999px;gap:8px}
+  .legend{display:none}
+}
+.catcard{background:var(--card);border-radius:20px;padding:clamp(20px,3vw,32px);margin-bottom:24px;box-shadow:0 1px 0 var(--line)}
+.catcard>h3{font-size:24px;border-left:5px solid var(--honey);padding-left:12px;line-height:1.2}
+.catcard>p{color:var(--muted);margin:8px 0 20px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:18px}
+.item{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:14px}
+.item .ph{position:relative;border-radius:14px;overflow:hidden}
+.item img{width:100%;aspect-ratio:1/1;object-fit:cover;transition:transform .4s}
+.item:hover img{transform:scale(1.06)}
+.item .ph::after{content:"看介紹";position:absolute;right:10px;bottom:10px;background:rgba(51,36,26,.8);color:#fff;font-size:13px;padding:3px 10px;border-radius:999px;opacity:0;transition:opacity .3s}
+.item:hover .ph::after,.item:focus-visible .ph::after{opacity:1}
+.item h4{margin:12px 0 0;font-size:17px;display:flex;justify-content:space-between;gap:8px;line-height:1.35}
+.item h4 b{color:var(--accent);white-space:nowrap}
+.item small{display:block;font-family:Caveat,cursive;font-size:19px;color:var(--muted);line-height:1.1}
+.marks{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.mk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:1px 8px 1px 4px;border-radius:999px}
+.mk svg{width:16px;height:16px}
+.mk.hot{background:#fbe3c0;color:#8a4b0f}
+.mk.chef{background:#efe0d2;color:#5a3a24}
+.mk.veg{background:#e4ecd6;color:#3f5a1f}
+.note{text-align:center;font-size:13px;color:var(--muted);margin-top:8px}
+
+/* 跳出的介紹視窗 */
+dialog{border:0;padding:0;border-radius:22px;width:min(920px,calc(100% - 32px));background:var(--card);color:var(--ink);overflow:visible}
+dialog::backdrop{background:rgba(25,16,10,.72)}
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.dlg img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;border-radius:22px 0 0 22px}
+.dlg .body{padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:10px}
+.dlg h3{font-size:clamp(26px,3vw,34px);border-bottom:2px solid var(--line);padding-bottom:14px}
+.dlg .en{font-family:Caveat,cursive;font-size:24px;color:var(--honey)}
+.dlg .price{font-size:26px;font-weight:900;color:var(--accent)}
+.dlg p{margin:0;color:var(--muted)}
+.dlg .count{margin-top:auto;font-size:14px;color:var(--muted)}
+.x{position:absolute;top:-14px;right:-14px;width:46px;height:46px;border-radius:50%;border:0;background:var(--honey);color:#33241a;font-size:22px;font-weight:900;cursor:pointer}
+.arrow{position:absolute;top:50%;translate:0 -50%;width:52px;height:88px;border:2px solid rgba(255,255,255,.8);background:rgba(51,36,26,.4);color:#fff;font-size:26px;cursor:pointer;border-radius:10px}
+.arrow.l{left:-70px}.arrow.r{right:-70px}
+@media(max-width:1080px){.arrow{top:auto;bottom:-70px;translate:none;height:52px}.arrow.l{left:0}.arrow.r{right:0}dialog{margin-block:5vh 12vh}}
+@media(max-width:700px){.dlg{grid-template-columns:minmax(0,1fr)}.dlg img{border-radius:22px 22px 0 0;aspect-ratio:4/3}}
+
+/* 故事 */
+.story{background:var(--wood);color:#fbf1e4}
+.story .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.story img{border-radius:18px;width:100%;aspect-ratio:4/3;object-fit:cover}
+.story h2{font-size:clamp(30px,4vw,46px);margin:6px 0 18px}
+.story p{color:#e6d3bd;margin:0 0 22px}
+.story ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.story li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline}
+.story li b{font-family:Caveat,cursive;font-size:26px;color:var(--honey);min-width:4.2em}
+@media(max-width:820px){.story .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* 來店資訊 */
+.visit .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+@media(max-width:820px){.visit .wrap{grid-template-columns:minmax(0,1fr)}}
+.visit h2{font-size:clamp(28px,3.6vw,40px);margin:6px 0 22px}
+.hours{list-style:none;padding:0;margin:0}
+.hours li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px dashed var(--line)}
+.hours li.today{font-weight:900;color:var(--accent)}
+.info{background:var(--oat);border-radius:18px;padding:clamp(24px,4vw,40px)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;margin:0 0 26px;font-size:17px}
+dt{font-weight:900}
+dd{margin:0}
+#open{display:inline-block;font-size:14px;padding:3px 12px;border-radius:999px;background:var(--honey);color:#33241a;vertical-align:6px}
+
+footer{background:#33241a;color:#cdb9a3;padding:28px max(5vw,16px) 90px;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* 右側浮動按鈕 */
+.float{position:fixed;right:14px;top:50%;translate:0 -50%;z-index:8;display:flex;flex-direction:column;gap:10px;align-items:center}
+.float a,.float button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--wood);color:#fbf1e4;border:2px solid #fbf1e4;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;text-decoration:none;font:700 12px/1.1 "Noto Sans TC",sans-serif;padding:0}
+.float svg{width:22px;height:22px}
+.float .line{background:#06c755}
+.float .up{background:var(--honey);color:#33241a;opacity:0;pointer-events:none;transition:opacity .3s}
+.float .up.on{opacity:1;pointer-events:auto}
+@media(max-width:600px){.float{top:auto;bottom:76px;translate:none}.float .ig,.float .fb{display:none}}
+.switch{position:fixed;right:16px;bottom:16px;z-index:9;background:#111;color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap"><span id="todayline">今日營業 07:00 – 14:30</span><span>LINE 預約點餐 <a href="https://line.me/" target="_blank" rel="noopener">@morningtable</a></span></div></div>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><b>晨桌</b><span>Morning Table</span></a>
+    <ul>
+      <li><a href="#news">最新消息</a></li>
+      <li><a href="#menu">菜單</a></li>
+      <li><a href="#story">我們的堅持</a></li>
+      <li><a href="#visit">來店資訊</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="txt">
+    <span class="hand">Good morning, neighbour!</span>
+    <h1>培根、炒蛋，<br>和一張木頭餐桌</h1>
+    <p>街角的西式早午餐小店。每一盤都是點了才做，培根煎到邊緣微焦，炒蛋起鍋前撒上現磨黑胡椒。</p>
+    <div class="cta">
+      <a class="btn h" href="#menu">看菜單</a>
+      <a class="btn" href="#visit">營業時間</a>
+    </div>
+  </div>
+  <img src="img/bacon-plate.jpg" alt="一盤煎培根、黑胡椒炒蛋、生菜沙拉和蘋果，旁邊放著木湯匙和木叉子">
+</header>
+
+<section class="band" id="news">
+  <div class="wrap">
+    <div class="head">
+      <span class="hand">What's new</span>
+      <h2>最新消息</h2>
+    </div>
+    <div class="news" id="newslist"></div>
+    <p class="news-note">範例活動，日期與內容皆為示範。</p>
+  </div>
+</section>
+
+<section class="band sig" id="signature">
+  <div class="wrap">
+    <div class="head">
+      <span class="hand">Our favourites</span>
+      <h2>來這裡一定要點的三盤</h2>
+      <p>點照片可以看完整介紹。</p>
+    </div>
+    <div class="grid">
+      <button type="button" class="pick big" data-name="莓果法式吐司"><img src="img/frenchtoast.jpg" alt="鋪滿草莓和藍莓、撒上糖粉的法式吐司"><span class="pr">$210</span><div><h3>莓果法式吐司</h3><p>浸滿蛋奶液再煎到金黃，鋪上滿滿莓果與楓糖漿。</p></div></button>
+      <div class="side">
+        <button type="button" class="pick" data-name="培根炒蛋沙拉盤"><img src="img/bacon.jpg" alt="煎培根和黑胡椒炒蛋"><span class="pr">$230</span><div><h3>培根炒蛋沙拉盤</h3><p>厚切培根配黑胡椒炒蛋。</p></div></button>
+        <button type="button" class="pick" data-name="可頌拼盤"><img src="img/croissant.jpg" alt="可頌、莎樂美腸和草莓"><span class="pr">$190</span><div><h3>可頌拼盤</h3><p>奶油可頌、莎樂美腸、莓果。</p></div></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="menu">
+  <div class="wrap">
+    <div class="head">
+      <span class="hand">Menu</span>
+      <h2>完整菜單</h2>
+      <p>所有餐點現點現做。點任何一道菜，可以看大圖和介紹。</p>
+    </div>
+    <div class="menuwrap">
+      <aside>
+        <div class="side-cats" id="tabs" role="group" aria-label="菜單分類"></div>
+        <div class="legend" id="legend"></div>
+      </aside>
+      <div id="list"></div>
+    </div>
+    <p class="note">範例內容：店名、菜單、價格、地址與電話皆為示範；照片僅供練習展示，正式網站請換成店家自己拍的照片。</p>
+  </div>
+</section>
+
+<section class="band story" id="story">
+  <div class="wrap">
+    <img src="img/frenchtoast-table.jpg" alt="桌上擺著法式吐司、香腸炒蛋、櫻桃和兩杯奶茶">
+    <div>
+      <span class="hand">Since this morning</span>
+      <h2>像在朋友家吃早餐</h2>
+      <p>我們想做的，是那種週末會約朋友一起來、點一桌慢慢分著吃的早午餐。</p>
+      <ul>
+        <li><b>Fresh</b><span>雞蛋、生菜、水果每天早上進貨，蛋點了才下鍋。</span></li>
+        <li><b>Homemade</b><span>蜂蜜芥末、果醬、楓糖奶油都是店裡自己做。</span></li>
+        <li><b>Slow</b><span>不趕翻桌，坐多久都可以。</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band visit" id="visit">
+  <div class="wrap">
+    <div>
+      <span class="hand">Opening hours</span>
+      <h2>營業時間</h2>
+      <ul class="hours" id="hours"></ul>
+    </div>
+    <div class="info">
+      <span class="hand">Find us</span>
+      <h2>來店資訊 <span id="open">營業中</span></h2>
+      <dl>
+        <dt>地址</dt><dd>台中市西區晨光街 18 號</dd>
+        <dt>電話</dt><dd>04-5555-0188</dd>
+        <dt>LINE</dt><dd>@morningtable</dd>
+        <dt>座位</dt><dd>室內 32 席，可帶寵物，假日建議先訂位</dd>
+      </dl>
+      <div class="cta">
+        <a class="btn w" href="https://www.google.com/maps/search/?api=1&query=%E6%99%A8%E6%A1%8C%E6%97%A9%E5%8D%88%E9%A4%90" target="_blank" rel="noopener">Google 地圖導航</a>
+        <a class="btn" href="tel:0455550188">打電話訂位</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>© 晨桌 Morning Table</span><span>網站設計：你的名字</span></div></footer>
+
+<!-- 點餐點時跳出的介紹視窗 -->
+<dialog id="dlg" aria-label="餐點介紹">
+  <div class="dlg" id="dlgbody"></div>
+  <button type="button" class="x" id="dlgx" aria-label="關閉">×</button>
+  <button type="button" class="arrow l" id="prev" aria-label="上一道">←</button>
+  <button type="button" class="arrow r" id="next" aria-label="下一道">→</button>
+</dialog>
+
+<!-- 右側浮動按鈕 -->
+<div class="float">
+  <a class="line" href="https://line.me/" target="_blank" rel="noopener" aria-label="LINE 點餐">LINE</a>
+  <a class="ig" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+  <a class="fb" href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.5V11H7v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg></a>
+  <button type="button" class="up" id="up" aria-label="回到頂端">TOP</button>
+</div>
+
+<a class="switch" href="dark.html">切換：深色高級版 →</a>
+
+<script src="shop.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const { menu, cats } = SHOP;
+
+  // ---- 小圖示（人氣 / 主廚推薦 / 蛋奶素） ----
+  const icon = {
+    hot:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 1.5-4.5 2.5-6 .3 2 1.2 3 2.2 3.2C11 8 11 5 12 2z"/></svg>',
+    chef:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 19h10v2H7zM12 3a4.5 4.5 0 0 1 4.3 3.2A3.5 3.5 0 1 1 17 13v4H7v-4a3.5 3.5 0 1 1 .7-6.8A4.5 4.5 0 0 1 12 3z"/></svg>',
+    veg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4c0 9-5 15-12 15-1 0-2-.2-3-.5C6 13 9 9 14 7c-4 1-7.5 4-9.4 9.3C4.2 15.4 4 14.3 4 13 4 7 10 4 20 4z"/></svg>',
+  };
+  const label = {hot:"人氣", chef:"主廚推薦", veg:"蛋奶素"};
+  const marks = m => ["hot","chef","veg"].filter(k => m[k])
+    .map(k => `<span class="mk ${k}">${icon[k]}${label[k]}</span>`).join("");
+  $("legend").innerHTML = ["hot","chef","veg"].map(k => `<span><span class="mk ${k}">${icon[k]}${label[k]}</span></span>`).join("");
+
+  // ---- 最新消息（範例） ----
+  const news = [
+    {date:"2026 / 12 / 20", type:"節日限定", title:"聖誕週末限定：櫻桃莓果法式吐司，數量有限", img:"cherries"},
+    {date:"2026 / 12 / 01", type:"新品上市", title:"冬季新品「招牌奶茶」上市，加點早午餐折 20 元", img:"milktea"},
+    {date:"2026 / 11 / 15", type:"店家公告", title:"集點卡開跑！消費滿 10 次，招牌法式吐司免費吃", img:"frenchtoast"},
+  ];
+  $("newslist").innerHTML = news.map(n => `
+    <a class="post" href="#news">
+      <div class="pic"><img src="img/${n.img}.jpg" alt=""><div class="more"><span>了解更多 →</span></div></div>
+      <div class="t"><small><b>${n.type}</b>${n.date}</small><h3>${n.title}</h3></div>
+    </a>`).join("");
+
+  // ---- 菜單：左側分類（含數量）+ 分類卡 ----
+  let current = "全部";
+  let shown = [];   // 目前畫面上的品項順序，給視窗左右切換用
+  function draw() {
+    const tabs = [{name:"全部", n:menu.length}, ...cats.map(c => ({name:c.name, n:menu.filter(m => m.cat === c.name).length}))];
+    $("tabs").innerHTML = tabs.map((t, i) =>
+      `<button type="button" id="tab-${i}" data-cat="${t.name}" aria-pressed="${t.name === current}">${t.name}<span>(${t.n})</span></button>`).join("");
+    const list = cats.filter(c => current === "全部" || c.name === current);
+    shown = list.flatMap(c => menu.filter(m => m.cat === c.name));
+    $("list").innerHTML = list.map(c => `
+      <div class="catcard">
+        <h3>${c.name}</h3>
+        <p>${c.desc}</p>
+        <div class="items">
+          ${menu.filter(m => m.cat === c.name).map(m => `
+            <button type="button" class="item" data-name="${m.name}">
+              <div class="ph"><img src="img/${m.img}.jpg" alt="${m.name}"></div>
+              <h4>${m.name}<b>$${m.price}</b></h4>
+              <small>${m.en}</small>
+              <div class="marks">${marks(m)}</div>
+            </button>`).join("")}
+        </div>
+      </div>`).join("");
+  }
+  $("tabs").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    current = b.dataset.cat;
+    draw();
+  });
+  draw();
+
+  // ---- 介紹視窗：大圖、介紹、左右切換 ----
+  const dlg = $("dlg");
+  let idx = 0, list = menu;
+  function show() {
+    const m = list[idx];
+    $("dlgbody").innerHTML = `
+      <img src="img/${m.img}.jpg" alt="${m.name}">
+      <div class="body">
+        <span class="en">${m.en}</span>
+        <h3>${m.name}</h3>
+        <div class="marks">${marks(m)}</div>
+        <div class="price">NT$ ${m.price}</div>
+        <p>${m.story}</p>
+        <p><b>內容：</b>${m.desc}</p>
+        <span class="count">${m.cat}　${idx + 1} / ${list.length}</span>
+      </div>`;
+  }
+  function open(name, from) {
+    list = from;
+    idx = Math.max(0, list.findIndex(m => m.name === name));
+    show();
+    if (!dlg.open) dlg.showModal();
+  }
+  const step = d => { idx = (idx + d + list.length) % list.length; show(); };
+  $("list").addEventListener("click", e => {
+    const b = e.target.closest(".item");
+    if (b) open(b.dataset.name, shown);
+  });
+  document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => open(b.dataset.name, menu)));
+  $("prev").addEventListener("click", () => step(-1));
+  $("next").addEventListener("click", () => step(1));
+  $("dlgx").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });   // 點旁邊暗處關閉
+  dlg.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+
+  // ---- 回到頂端按鈕：往下捲才出現 ----
+  const up = $("up");
+  addEventListener("scroll", () => up.classList.toggle("on", scrollY > 600), {passive:true});
+  up.addEventListener("click", () => scrollTo({top:0}));
+}
+</script>
+</body>
+</html>

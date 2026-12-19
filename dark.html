@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晨桌早午餐 深色高級版</title>
+<meta name="claude:search" content="一家虛構西式早午餐店的一頁式網站範例，深色高級版本。近黑底色、象牙白襯線標題、酒紅色點綴，滿版餐點照片、精緻菜單列表、營業時間與地址。像高級餐廳或 bistro 官網，另有一個溫暖木頭版可切換比較。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0d0c;--bg2:#181513;--ink:#efe8de;--muted:#a89d90;--line:#2e2824;--wine:#a3303d;--wine2:#c9505c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.8 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{margin:0;font-family:"Noto Serif TC",serif;line-height:1.15;font-weight:700}
+.lat{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;color:var(--wine2);line-height:1}
+.band{padding-block:clamp(60px,8vw,120px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1200px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 30px;font-weight:500;letter-spacing:.06em;text-decoration:none;border:1px solid var(--ink)}
+.btn.w{background:var(--wine);border-color:var(--wine);color:#fff}
+a:focus-visible,button:focus-visible{outline:2px solid var(--wine2);outline-offset:4px}
+
+nav{position:sticky;top:0;z-index:5;background:rgba(15,13,12,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{text-decoration:none;display:flex;align-items:baseline;gap:12px}
+.logo b{font-family:"Noto Serif TC",serif;font-size:22px;font-weight:900;letter-spacing:.1em}
+.logo span{font-family:"Cormorant Garamond",serif;font-size:18px;color:var(--muted)}
+nav ul{display:flex;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
+nav ul a{display:block;padding:12px 14px;text-decoration:none;font-weight:400;color:var(--muted)}
+nav ul a:hover{color:var(--ink)}
+
+/* hero：滿版照片 + 暗色漸層 */
+.hero{position:relative;min-height:min(760px,88vh);display:flex;align-items:flex-end;padding:clamp(40px,6vw,96px) max(5vw,16px)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,13,12,.92) 0%,rgba(15,13,12,.55) 45%,rgba(15,13,12,.1) 75%),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+.hero .wrap{position:relative;z-index:1;width:100%}
+.hero h1{font-size:clamp(40px,6vw,74px);font-weight:900;margin:16px 0 22px;max-width:9em}
+.hero p{max-width:26em;color:#d6ccbf;font-size:17px;margin:0 0 32px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.meta{display:flex;gap:10px 28px;flex-wrap:wrap;margin-top:40px;color:var(--muted);font-size:14px}
+.meta b{color:var(--ink);font-weight:500}
+
+.head{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:clamp(32px,4vw,56px);border-bottom:1px solid var(--line);padding-bottom:24px}
+.head h2{font-size:clamp(32px,4.4vw,52px);margin-top:10px}
+.head p{margin:0;color:var(--muted);max-width:26em}
+
+/* 招牌：三欄直式照片 */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px)}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;filter:saturate(1.05) contrast(1.05)}
+.card h3{font-size:22px;margin:20px 0 4px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.card h3 span{font-family:"Cormorant Garamond",serif;font-size:24px;color:var(--wine2)}
+.card p{margin:0;color:var(--muted)}
+@media(max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}.card img{aspect-ratio:4/3}}
+
+/* 菜單 */
+.menuband{background:var(--bg2)}
+.tabs{display:flex;gap:4px 28px;flex-wrap:wrap;margin-bottom:36px}
+.tabs button{font:inherit;font-weight:400;min-height:44px;padding:0;border:0;border-bottom:1px solid transparent;background:none;color:var(--muted);cursor:pointer;font-size:17px}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--wine2)}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,80px)}
+@media(max-width:820px){.menu{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:22px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.row img{width:96px;height:96px;object-fit:cover}
+.row h3{font-size:19px;font-weight:500;display:flex;align-items:baseline;gap:12px}
+.row h3::after{content:"";flex:1;border-bottom:1px dotted #4a413b;order:1}
+.row .pr{order:2;font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--ink)}
+.row .en{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:17px;color:var(--wine2)}
+.row p{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
+.tag{font-style:normal;font-family:"Noto Sans TC",sans-serif;font-size:12px;border:1px solid var(--wine2);color:var(--wine2);padding:0 7px;margin-left:6px;vertical-align:3px}
+.note{font-size:13px;color:var(--muted);margin-top:30px}
+
+/* 大圖引言 */
+.quote{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,80px);align-items:center}
+.quote img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.quote h2{font-size:clamp(30px,4vw,48px);margin:12px 0 20px}
+.quote p{color:var(--muted);margin:0 0 26px}
+.quote dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 22px;margin:0}
+.quote dt{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px;color:var(--wine2)}
+.quote dd{margin:0}
+@media(max-width:820px){.quote{grid-template-columns:minmax(0,1fr)}}
+
+/* 來店 */
+.visit{border-top:1px solid var(--line)}
+.visit .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px)}
+@media(max-width:820px){.visit .wrap{grid-template-columns:minmax(0,1fr)}}
+.visit h2{font-size:clamp(28px,3.6vw,40px);margin:12px 0 24px}
+.hours{list-style:none;padding:0;margin:0}
+.hours li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.hours li.today{color:var(--ink);font-weight:500}
+.hours li.today span:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--wine2);margin-right:10px;vertical-align:2px}
+.addr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 22px;margin:0 0 30px;font-size:17px}
+.addr dt{color:var(--muted)}
+.addr dd{margin:0}
+#open{display:inline-block;font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:500;border:1px solid var(--wine2);color:var(--wine2);padding:2px 12px;vertical-align:8px}
+.visit .cta{display:flex;gap:14px;flex-wrap:wrap}
+
+.topline{position:absolute;top:0;left:0;right:0;z-index:2;padding:10px max(5vw,16px);font-size:13px;color:var(--muted);text-align:right}
+footer{border-top:1px solid var(--line);color:var(--muted);padding:28px max(5vw,16px);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.switch{position:fixed;right:16px;bottom:16px;z-index:9;background:#e7a93b;color:#33241a;padding:12px 18px;border-radius:999px;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:14px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><b>晨桌</b><span>Morning Table · Brunch</span></a>
+    <ul>
+      <li><a href="#signature">招牌</a></li>
+      <li><a href="#menu">菜單</a></li>
+      <li><a href="#about">關於</a></li>
+      <li><a href="#visit">訂位</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <img src="img/bacon-plate.jpg" alt="一盤煎培根、黑胡椒炒蛋和田園沙拉">
+  <div class="wrap">
+    <span class="lat">Brunch, slowly.</span>
+    <h1>把早餐，<br>當成一頓正餐</h1>
+    <p>厚切培根、現磨黑胡椒炒蛋、手作法式吐司。每一盤都在點餐後才開始料理。</p>
+    <div class="cta">
+      <a class="btn w" href="#visit">預約座位</a>
+      <a class="btn" href="#menu">瀏覽菜單</a>
+    </div>
+    <div class="meta"><span id="todayline">今日營業 07:00 – 14:30</span><span>台中市西區晨光街 18 號</span><span>LINE <b>@morningtable</b></span></div>
+  </div>
+</header>
+
+<section class="band" id="signature">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="lat">Signatures</span><h2>主廚推薦</h2></div>
+      <p>第一次來訪，我們推薦從這三道開始。</p>
+    </div>
+    <div class="cards">
+      <article class="card"><img src="img/frenchtoast.jpg" alt="鋪滿莓果和糖粉的法式吐司"><h3>莓果法式吐司<span>210</span></h3><p>蛋奶液浸漬一夜，煎至金黃，佐新鮮莓果與楓糖漿。</p></article>
+      <article class="card"><img src="img/bacon.jpg" alt="煎培根與黑胡椒炒蛋"><h3>培根炒蛋沙拉盤<span>230</span></h3><p>厚切培根、黑胡椒炒蛋、田園沙拉與當季水果。</p></article>
+      <article class="card"><img src="img/sausage-egg.jpg" alt="煙燻香腸與奶油炒蛋"><h3>煙燻香腸炒蛋<span>200</span></h3><p>三條煙燻香腸，配上奶油慢炒的滑嫩炒蛋。</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band menuband" id="menu">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="lat">Menu</span><h2>菜單</h2></div>
+      <p>價格皆為新台幣，另加一成服務費。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="菜單分類" id="tabs"></div>
+    <div class="menu" id="list"></div>
+    <p class="note">範例內容：店名、菜單、價格、地址與電話皆為示範；照片僅供練習展示，正式網站請換成店家自己拍的照片。</p>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap quote">
+    <img src="img/frenchtoast-table.jpg" alt="桌上擺著法式吐司、香腸炒蛋、櫻桃和奶茶">
+    <div>
+      <span class="lat">About us</span>
+      <h2>一頓不趕時間的早午餐</h2>
+      <p>我們相信早餐值得被認真對待。食材每天早晨進貨，醬料與果醬在店內手作，咖啡逐杯現磨。</p>
+      <dl>
+        <dt>Fresh</dt><dd>雞蛋、生菜、水果當日進貨</dd>
+        <dt>Homemade</dt><dd>醬料、果醬、楓糖奶油店內手作</dd>
+        <dt>Coffee</dt><dd>中深焙配方豆，逐杯現磨</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band visit" id="visit">
+  <div class="wrap">
+    <div>
+      <span class="lat">Opening hours</span>
+      <h2>營業時間</h2>
+      <ul class="hours" id="hours"></ul>
+    </div>
+    <div>
+      <span class="lat">Reservation</span>
+      <h2>訂位與交通 <span id="open">營業中</span></h2>
+      <dl class="addr">
+        <dt>地址</dt><dd>台中市西區晨光街 18 號</dd>
+        <dt>電話</dt><dd>04-5555-0188</dd>
+        <dt>LINE</dt><dd>@morningtable</dd>
+        <dt>座位</dt><dd>室內 32 席，假日建議提前預約</dd>
+      </dl>
+      <div class="cta">
+        <a class="btn w" href="tel:0455550188">電話訂位</a>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query=%E6%99%A8%E6%A1%8C%E6%97%A9%E5%8D%88%E9%A4%90" target="_blank" rel="noopener">Google 地圖</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>© 晨桌 Morning Table</span><span>網站設計：你的名字</span></div></footer>
+
+<a class="switch" href="index.html">← 切換：溫暖木頭版</a>
+<script src="shop.js"></script>
+<script>
+{
+  // 深色版菜單：分類按鈕 + 列表
+  const $ = id => document.getElementById(id);
+  const cats = ["全部", ...SHOP.cats.map(c => c.name)];
+  let current = "全部";
+  function draw() {
+    $("tabs").innerHTML = cats.map((c, i) =>
+      `<button type="button" id="tab-${i}" aria-pressed="${c === current}">${c}</button>`).join("");
+    $("list").innerHTML = SHOP.menu.filter(m => current === "全部" || m.cat === current).map(m => `
+      <div class="row">
+        <img src="img/${m.img}.jpg" alt="${m.name}" loading="lazy">
+        <div>
+          <h3><span class="nm">${m.name}${m.hot ? ' <em class="tag">人氣</em>' : ''}</span><span class="pr">$${m.price}</span></h3>
+          <small class="en">${m.en}</small>
+          <p>${m.desc}</p>
+        </div>
+      </div>`).join("");
+  }
+  $("tabs").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b) { current = b.textContent; draw(); }
+  });
+  draw();
+}
+</script>
+</body>
+</html>
