@@ -45,6 +45,8 @@ main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding
 .card.late{border-left-color:var(--red)}
 .card.soon{border-left-color:var(--orange)}
 .card.ok{border-left-color:var(--green)}
+.card.early{border-left-color:#8a6fd1}
+.early .urg{background:#6a4fb8}
 .card.fresh{animation:flash 1s ease-in-out 3}
 @keyframes flash{50%{box-shadow:0 0 0 6px var(--honey)}}
 @media (prefers-reduced-motion:reduce){.card.fresh{animation:none;box-shadow:0 0 0 4px var(--honey)}}
@@ -58,6 +60,7 @@ main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding
 .urg{font-weight:900;padding:2px 10px;border-radius:6px;color:#fff;background:var(--green)}
 .late .urg{background:var(--red)}
 .soon .urg{background:var(--orange)}
+.ok .urg{background:var(--green)}
 ul.items{list-style:none;margin:0;padding:0;border-top:2px dashed var(--line)}
 ul.items>li{padding:8px 0;border-bottom:1px dashed var(--line)}
 .it{font-size:19px;font-weight:900;display:flex;gap:8px;align-items:baseline}
@@ -142,6 +145,8 @@ ul.items>li{padding:8px 0;border-bottom:1px dashed var(--line)}
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const pad = n => String(n).padStart(2, "0");
+  // 分鐘數換成好讀的文字：45 → 45 分、340 → 5 小時 40 分、1500 → 1 天 1 小時
+  const dur = m => m < 60 ? `${m} 分` : m < 1440 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ""}` : `${Math.floor(m / 1440)} 天${Math.floor(m % 1440 / 60) ? ` ${Math.floor(m % 1440 / 60)} 小時` : ""}`;
   const hm = ms => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   // 不是今天的時間，前面加上「明天」或日期
   const when = ms => {
@@ -228,16 +233,18 @@ ul.items>li{padding:8px 0;border-bottom:1px dashed var(--line)}
     const items = o.items.filter(it => station === "all" || it.station === station);
     const hiddenN = o.items.length - items.length;
     const mins = Math.round((o.startAt - now) / 60000);
-    let cls = "ok", urg = `還有 ${mins} 分鐘開始`;
+    let cls = "ok", urg = `還有 ${dur(mins)}開始`;
     if (o.status === "待製作") {
-      if (mins <= 0) { cls = "late"; urg = mins === 0 ? "現在開始！" : `該開始了，晚 ${-mins} 分`; }
+      if (mins <= 0) { cls = "late"; urg = mins === 0 ? "現在開始！" : `該開始了，晚 ${dur(-mins)}`; }
       else if (mins <= 5) { cls = "soon"; urg = `${mins} 分鐘內開始`; }
-      else if (mins > 120) { urg = "預約單"; }
-      else if (mins >= 60) { urg = `還有 ${Math.floor(mins / 60)} 小時 ${mins % 60} 分開始`; }
+      else if (mins > 120) { urg = `預約單・${dur(mins)}後開始`; }
     } else if (o.status === "製作中") {
       const left = Math.round((o.pickupAt - now) / 60000);
-      cls = left < 0 ? "late" : left <= 3 ? "soon" : "ok";
-      urg = left < 0 ? `超過取餐時間 ${-left} 分` : `離取餐還有 ${left} 分`;
+      if (left < 0) { cls = "late"; urg = `超過取餐時間 ${dur(-left)}`; }
+      else if (left <= 3) { cls = "soon"; urg = `離取餐還有 ${left} 分`; }
+      // 太早開始做，餐會冷掉：離取餐還很久就提醒（超過製作時間 + 15 分鐘）
+      else if (left > (o.prep || 10) + 15) { cls = "early"; urg = `太早開始？離取餐還有 ${dur(left)}`; }
+      else urg = `離取餐還有 ${dur(left)}`;
     } else { cls = "ok"; urg = o.mode === "內用" ? "請送餐" : "等客人來拿"; }
     return `<article class="card ${cls} ${o._fresh ? "fresh" : ""}">
       <div class="top">
