@@ -2,8 +2,10 @@
 // 兩種模式：
 //   正式模式：shop.js 的 orderApi 填了 Google Apps Script 網址 → 訂單存到 Google 試算表，所有裝置都看得到
 //   試玩模式：orderApi 留空 → 訂單只存在「這台裝置的瀏覽器」裡，同一個瀏覽器開兩個分頁就能試
+//   網址加上 ?demo（例如 index.html?demo）→ 強制試玩模式，給客戶試玩用，不會送到真的試算表
 window.ORDERS = (() => {
-  const url = (window.SHOP && SHOP.orderApi) || "";
+  const forceDemo = /[?&]demo\b/.test(location.search);
+  const url = forceDemo ? "" : (window.SHOP && SHOP.orderApi) || "";
   const DEMO_KEY = "1234";            // 試玩模式的廚房密碼
   const STORE = "mt-demo-orders";
 

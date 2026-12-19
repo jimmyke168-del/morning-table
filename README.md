@@ -7,6 +7,7 @@
 | `index.html` | 店家網站（溫暖木頭版），含購物車與線上點餐 |
 | `dark.html` | 深色高級版（只有展示，沒有點餐） |
 | `kitchen.html` | 廚房訂單看板（店家用，要密碼） |
+| `services.html` | 接案服務介紹頁（給店家老闆看），聯絡方式在檔案最下面的 `CONTACT` 填寫 |
 | `shop.js` | 店家資料：菜單、分類、營業時間、製作時間、點餐選項、訂單後台網址 |
 | `orders.js` | 送訂單、讀訂單、改狀態（點餐頁和看板共用） |
 | `apps-script/Code.gs` | 訂單後台程式，貼到 Google Apps Script |
@@ -18,6 +19,7 @@
 
 - **試玩模式**（預設，`shop.js` 的 `orderApi` 留空）
   訂單只存在這台裝置的瀏覽器裡。在同一個瀏覽器開兩個分頁：一個點餐、一個開 `kitchen.html`（密碼 `1234`）。
+- 網址加上 `?demo`（例如 `index.html?demo`、`kitchen.html?demo`）會強制試玩模式，給客戶試玩用
 - **正式模式**（`orderApi` 填 Apps Script 網址）
   訂單存進 Google 試算表，手機下單、廚房平板馬上看得到。
 
