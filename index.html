@@ -256,13 +256,14 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
 .send{display:grid;gap:10px}
 .send .btn{width:100%}
 .lineg{background:#06c755;border-color:#06c755;color:#fff}
+.lineg[aria-disabled=true]{background:var(--line);border-color:var(--line);color:var(--ink);cursor:not-allowed}
 .err{color:#b3261e;font-weight:700;margin:0}
 .hint{font-size:13px;color:var(--muted);margin:0}
 </style>
 </head>
 <body>
 
-<div class="top"><div class="wrap"><span id="todayline">今日營業 07:00 – 14:30</span><span>LINE 預約點餐 <a href="https://line.me/" target="_blank" rel="noopener">@morningtable</a></span></div></div>
+<div class="top"><div class="wrap"><span id="todayline">今日營業 07:00 – 14:30</span><span>LINE 線上點餐（示範網站）</span></div></div>
 
 <nav>
   <div class="wrap">
@@ -364,7 +365,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
       <dl>
         <dt>地址</dt><dd>台中市西區晨光街 18 號</dd>
         <dt>電話</dt><dd>04-5555-0188</dd>
-        <dt>LINE</dt><dd>@morningtable</dd>
+        <dt>LINE</dt><dd>店家的 LINE 官方帳號（示範網站未設定）</dd>
         <dt>座位</dt><dd>室內 32 席，可帶寵物，假日建議先訂位</dd>
       </dl>
       <div class="cta">
@@ -438,7 +439,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
       <div class="send">
         <a class="btn lineg" id="sendline" href="#" target="_blank" rel="noopener">用 LINE 送出訂單</a>
         <button type="button" class="btn" id="copy">複製訂單文字</button>
-        <p class="hint">按下後會打開 LINE，訂單內容已經幫你打好，按「傳送」就完成了。範例店家的 LINE 帳號是示範用。</p>
+        <p class="hint" id="sendhint">按下後會打開 LINE，訂單內容已經幫你打好，按「傳送」就完成了。</p>
       </div>
     </div>
   </div>
@@ -721,7 +722,9 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
     $("preview").textContent = text;     // textContent：客人打的字只當文字，不當 HTML
     $("est").innerHTML = est;
     if (!$("err").hidden) { const m = check(); $("err").hidden = !m; $("err").textContent = m; }   // 填好了就把錯誤訊息拿掉
-    $("sendline").href = `https://line.me/R/oaMessage/${encodeURIComponent(SHOP.line)}/?${encodeURIComponent(text)}`;
+    $("sendline").href = SHOP.line
+      ? `https://line.me/R/oaMessage/${encodeURIComponent(SHOP.line)}/?${encodeURIComponent(text)}`
+      : "#cart";
   }
   $("checkout").addEventListener("input", updateOrder);
   $("checkout").addEventListener("change", updateOrder);
@@ -730,6 +733,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
     $("err").hidden = !msg;
     $("err").textContent = msg;
     if (msg) { e.preventDefault(); return; }
+    if (!SHOP.line) { e.preventDefault(); return; }   // 示範模式：不送出
     updateOrder();
   });
   $("copy").addEventListener("click", async () => {
@@ -743,6 +747,12 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
   $("cartbar").addEventListener("click", () => { newOrderNo(); drawCart(); $("err").hidden = true; cartDlg.showModal(); });
   $("cartx").addEventListener("click", () => cartDlg.close());
   cartDlg.addEventListener("click", e => { if (e.target === cartDlg) cartDlg.close(); });
+  if (!SHOP.line) {
+    $("sendline").textContent = "示範模式：不會真的送出";
+    $("sendline").setAttribute("aria-disabled", "true");
+    $("sendline").removeAttribute("target");
+    $("sendhint").textContent = "這是作品展示網站，沒有連到任何店家。正式使用時，在 shop.js 填上店家自己的 LINE 官方帳號 ID，這顆按鈕就會打開 LINE 送出訂單。";
+  }
   newOrderNo();
   drawCart();
 
