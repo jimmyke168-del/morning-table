@@ -15,6 +15,7 @@
   --accent:light-dark(#7a5236,#e7a93b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 /* 布紋底：兩層細線交錯，模仿亞麻桌布 */
@@ -258,6 +259,12 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
 .lineg{background:#06c755;border-color:#06c755;color:#fff}
 .lineg[aria-disabled=true]{background:var(--line);border-color:var(--line);color:var(--ink);cursor:not-allowed}
 .err{color:#b3261e;font-weight:700;margin:0}
+.donebox{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}
+.donebox h3{font-size:28px}
+.bigno{font-size:56px;font-weight:900;line-height:1;color:var(--accent)}
+.donebox p{margin:0}
+.donebox .btn{width:100%}
+.donebox a{color:var(--accent);font-weight:700}
 .hint{font-size:13px;color:var(--muted);margin:0}
 </style>
 </head>
@@ -376,7 +383,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
   </div>
 </section>
 
-<footer><div class="wrap"><span>© 晨桌 Morning Table</span><span><a href="dark.html">深色版</a>　網站設計：你的名字</span></div></footer>
+<footer><div class="wrap"><span>© 晨桌 Morning Table</span><span><a href="dark.html">深色版</a>　<a href="kitchen.html">廚房看板（店家用）</a>　網站設計：你的名字</span></div></footer>
 
 <!-- 點餐點時跳出的介紹視窗 -->
 <dialog id="dlg" aria-label="餐點介紹">
@@ -437,10 +444,20 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
       </div>
       <p class="err" id="err" hidden></p>
       <div class="send">
-        <a class="btn lineg" id="sendline" href="#" target="_blank" rel="noopener">用 LINE 送出訂單</a>
+        <button type="button" class="btn h" id="submit">送出訂單</button>
+        <a class="btn lineg" id="sendline" href="#" target="_blank" rel="noopener" hidden>改用 LINE 傳給店家</a>
         <button type="button" class="btn" id="copy">複製訂單文字</button>
-        <p class="hint" id="sendhint">按下後會打開 LINE，訂單內容已經幫你打好，按「傳送」就完成了。</p>
+        <p class="hint" id="sendhint"></p>
       </div>
+    </div>
+    <!-- 送出成功 -->
+    <div id="done" class="donebox" hidden>
+      <span class="hand">Thank you!</span>
+      <h3>訂單已送出</h3>
+      <div class="bigno">#<span id="d-no"></span></div>
+      <p id="d-when"></p>
+      <p class="hint" id="d-demo" hidden>試玩模式：訂單存在這台裝置的瀏覽器裡。<a href="kitchen.html" target="_blank" rel="noopener">打開廚房看板</a>（密碼 1234）就能看到它，試著按「開始製作 → 完成」。</p>
+      <button type="button" class="btn w" id="again">繼續點餐</button>
     </div>
   </div>
 </dialog>
@@ -448,6 +465,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
 <a class="switch" href="dark.html">切換：深色高級版 →</a>
 
 <script src="shop.js"></script>
+<script src="orders.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -644,7 +662,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
 
   // 訂單編號：日期 + 時間 + 2 位隨機數，例如 1220-0815-37
   let orderNo = "";
-  const newOrderNo = () => { const d = new Date(); orderNo = `${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}-${pad(Math.floor(Math.random() * 100))}`; };
+  const newOrderNo = () => { if (!SHOP.line) { orderNo = "送出後產生"; return; } const d = new Date(); orderNo = `${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}-${pad(Math.floor(Math.random() * 100))}`; };
 
   function drawCart() {
     const n = cart.reduce((s, l) => s + l.qty, 0);
@@ -732,10 +750,47 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
     const msg = check();
     $("err").hidden = !msg;
     $("err").textContent = msg;
-    if (msg) { e.preventDefault(); return; }
-    if (!SHOP.line) { e.preventDefault(); return; }   // 示範模式：不送出
+    if (msg || !SHOP.line) { e.preventDefault(); return; }
     updateOrder();
   });
+
+  // ---- 送出訂單到訂單系統（Google 試算表，或試玩模式存在瀏覽器） ----
+  $("submit").addEventListener("click", async () => {
+    const msg = check();
+    $("err").hidden = !msg;
+    $("err").textContent = msg;
+    if (msg) return;
+    const inside = $("m-in").checked;
+    const order = {
+      mode: inside ? "內用" : "外帶",
+      pickupAt: inside ? null : Number($("ptime").value),
+      prep: prepMinutes(),
+      table: inside ? $("table").value.trim() : "",
+      name: $("cname").value.trim(),
+      phone: $("cphone").value.trim(),
+      note: $("onote").value.trim(),
+      items: cart.map(l => { const m = byName(l.name); return {name: m.name, qty: l.qty, opts: l.opts, note: l.note, station: m.station, price: m.price}; }),
+    };
+    const btn = $("submit");
+    btn.disabled = true; btn.textContent = "送出中…";
+    try {
+      const r = await ORDERS.create(order);
+      if (!r.ok) throw new Error(r.error || "送出失敗");
+      cart = []; save(); drawCart();
+      $("lines").hidden = true; $("empty").hidden = true; $("checkout").hidden = true;
+      $("d-no").textContent = r.id.split("-").pop();
+      $("d-when").innerHTML = order.mode === "外帶"
+        ? `請在 <b>${dayLabel(new Date(r.pickupAt))} ${hm(new Date(r.pickupAt))}</b> 來取餐，報上姓名或號碼就可以。`
+        : `餐點大約 <b>${order.prep} 分鐘</b>後送到 ${esc(order.table)} 號桌。`;
+      $("d-demo").hidden = ORDERS.mode !== "demo";
+      $("done").hidden = false;
+    } catch (err) {
+      $("err").hidden = false;
+      $("err").textContent = `送出失敗：${err.message}。請再試一次，或直接打電話給店家。`;
+    }
+    btn.disabled = false; btn.textContent = "送出訂單";
+  });
+  $("again").addEventListener("click", () => cartDlg.close());
   $("copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("preview").textContent); $("copy").textContent = "已複製 ✓"; }
     catch (e) { $("copy").textContent = "無法自動複製，請手動選取上面的文字"; }
@@ -744,15 +799,16 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
 
   // 打開 / 關閉購物車
   const cartDlg = $("cart");
-  $("cartbar").addEventListener("click", () => { newOrderNo(); drawCart(); $("err").hidden = true; cartDlg.showModal(); });
+  $("cartbar").addEventListener("click", () => {
+    newOrderNo(); $("done").hidden = true; $("lines").hidden = false;
+    drawCart(); $("err").hidden = true; cartDlg.showModal();
+  });
   $("cartx").addEventListener("click", () => cartDlg.close());
   cartDlg.addEventListener("click", e => { if (e.target === cartDlg) cartDlg.close(); });
-  if (!SHOP.line) {
-    $("sendline").textContent = "示範模式：不會真的送出";
-    $("sendline").setAttribute("aria-disabled", "true");
-    $("sendline").removeAttribute("target");
-    $("sendhint").textContent = "這是作品展示網站，沒有連到任何店家。正式使用時，在 shop.js 填上店家自己的 LINE 官方帳號 ID，這顆按鈕就會打開 LINE 送出訂單。";
-  }
+  $("sendline").hidden = !SHOP.line;   // 有設定店家 LINE 才顯示
+  $("sendhint").textContent = ORDERS.mode === "demo"
+    ? "試玩模式：訂單只存在這台裝置的瀏覽器裡，不會傳給任何店家。送出後可以打開廚房看板看看。"
+    : "送出後，店家的廚房看板會馬上收到你的訂單。";
   newOrderNo();
   drawCart();
 

@@ -11,6 +11,10 @@ window.SHOP = {
   // 注意：一定要填「店家自己的」ID。隨便編一個，可能剛好是別人的真實帳號。
   line: "",
 
+  // 訂單後台網址（Google Apps Script 部署後拿到的網址，結尾是 /exec）。
+  // 留空 "" = 試玩模式：訂單只存在這台裝置的瀏覽器，在同一個瀏覽器打開 kitchen.html 就看得到。
+  orderApi: "",
+
   // 點餐選項：每組可以單選（預設選第一個）或複選（multi）
   optionSets: {
     plate:  [{name:"調整", multi:true, choices:["蛋全熟", "醬料少", "不要洋蔥", "肉煎脆一點", "不要烤焦"]}],
@@ -56,8 +60,8 @@ window.SHOP = {
   ],
 };
 
-// 營業時間：畫出表格、標出今天、判斷營業中（兩個版本共用）
-{
+// 營業時間：畫出表格、標出今天、判斷營業中（兩個版本共用；頁面上沒有營業時間表就跳過，例如廚房看板）
+if (document.getElementById("hours")) {
   const $ = id => document.getElementById(id);
   const hours = SHOP.hours;
   const now = new Date();

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晨桌 廚房訂單看板</title>
+<meta name="claude:search" content="早午餐店的廚房訂單看板。訂單依照「該開始製作的時間」自動排序，分成待製作、製作中、完成三欄，快來不及的訂單會變紅，可以按按鈕更新狀態，也能只看廚房或飲料台的品項。適合放在廚房平板上，像餐廳的出單系統或 KDS 廚房顯示器。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1f1611;--panel:#2b2018;--card:#fbf5ec;--ink:#2b2018;--muted:#7a6656;--line:#e4d6c3;--honey:#e7a93b;--red:#d93a2b;--orange:#f08a24;--green:#3c8d4f;--wood:#5a3a24}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#f3e8da;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+
+/* 頂部 */
+header{position:sticky;top:0;z-index:5;background:var(--wood);box-shadow:0 2px 0 var(--honey);padding:10px max(2vw,12px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+header h1{margin:0;font-size:22px;font-weight:900}
+header h1 small{font-weight:500;font-size:14px;color:var(--honey);margin-left:8px}
+#clock{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+.st{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.st button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fbf1e4;background:none;color:#fbf1e4;font-weight:700}
+.st button[aria-pressed=true]{background:#fbf1e4;color:var(--wood)}
+.meta{width:100%;display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:#e6d3bd}
+.meta b{color:var(--honey)}
+.meta button{border:0;background:none;color:#e6d3bd;text-decoration:underline;padding:0;min-height:28px}
+#conn.bad{color:#ffb4a8}
+
+/* 三欄 */
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px max(2vw,12px) 40px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.col{background:var(--panel);border-radius:16px;padding:12px;min-height:200px}
+.col h2{margin:2px 4px 12px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.col h2 span{background:#fbf1e4;color:var(--wood);border-radius:999px;min-width:34px;text-align:center;padding:0 10px;font-size:16px}
+.none{color:#a8927e;text-align:center;padding:28px 0;margin:0}
+.cards{display:grid;gap:12px}
+
+/* 訂單卡 */
+.card{background:var(--card);color:var(--ink);border-radius:14px;padding:14px 14px 12px;border-left:10px solid var(--line)}
+.card.late{border-left-color:var(--red)}
+.card.soon{border-left-color:var(--orange)}
+.card.ok{border-left-color:var(--green)}
+.card.fresh{animation:flash 1s ease-in-out 3}
+@keyframes flash{50%{box-shadow:0 0 0 6px var(--honey)}}
+@media (prefers-reduced-motion:reduce){.card.fresh{animation:none;box-shadow:0 0 0 4px var(--honey)}}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.no{font-size:28px;font-weight:900;line-height:1}
+.no small{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:4px}
+.mode{font-weight:900;padding:4px 12px;border-radius:999px;background:var(--wood);color:#fbf1e4;white-space:nowrap}
+.mode.in{background:var(--honey);color:var(--ink)}
+.when{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:10px 0 8px;font-size:15px}
+.when b{font-size:18px}
+.urg{font-weight:900;padding:2px 10px;border-radius:6px;color:#fff;background:var(--green)}
+.late .urg{background:var(--red)}
+.soon .urg{background:var(--orange)}
+ul.items{list-style:none;margin:0;padding:0;border-top:2px dashed var(--line)}
+ul.items>li{padding:8px 0;border-bottom:1px dashed var(--line)}
+.it{font-size:19px;font-weight:900;display:flex;gap:8px;align-items:baseline}
+.it .q{min-width:2.2em;color:#a14f12}
+.it .s{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 2.6em}
+.opts span{background:#efe3d2;border-radius:6px;padding:0 8px;font-size:14px;font-weight:700}
+.nt{margin:6px 0 0 2.6em;background:#ffe9a8;border-radius:6px;padding:4px 10px;font-weight:900;color:#6b3a00}
+.nt::before{content:"備註 ";color:#a14f12}
+.hidden{font-size:13px;color:var(--muted);padding-top:6px}
+.on{margin:8px 0 0;background:#f2e6d6;border-radius:8px;padding:6px 10px;font-size:15px}
+.on b{color:#a14f12}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns .go{flex:1;min-height:54px;border:0;border-radius:12px;background:var(--wood);color:#fbf1e4;font-size:18px;font-weight:900}
+.btns .go.done{background:var(--green)}
+.btns .back{min-height:54px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--muted);font-weight:700}
+.btns button:disabled{opacity:.5;cursor:wait}
+
+/* 已完成（收合） */
+.past{padding:0 max(2vw,12px) 40px}
+.past details{background:var(--panel);border-radius:16px;padding:12px 16px}
+.past summary{cursor:pointer;font-weight:700;min-height:32px}
+.past table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+.past td{padding:8px 6px;border-top:1px solid #4a3829}
+.past td button{border:1px solid #a8927e;background:none;color:#f3e8da;border-radius:8px;min-height:36px;padding:0 10px}
+
+/* 密碼畫面 */
+#gate{min-height:100%;display:grid;place-items:center;padding:24px}
+#gate form{background:var(--card);color:var(--ink);border-radius:20px;padding:28px;width:min(420px,100%);display:grid;gap:14px}
+#gate h1{margin:0;font-size:26px}
+#gate p{margin:0;color:var(--muted)}
+#gate input{font:20px "Noto Sans TC",sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;width:100%;letter-spacing:.1em}
+#gate button{min-height:52px;border:0;border-radius:12px;background:var(--wood);color:#fbf1e4;font-size:18px;font-weight:900}
+#gerr{color:var(--red);font-weight:700}
+.demo{background:#fff3d1;border-radius:10px;padding:10px 12px;color:#6b3a00;font-size:15px}
+</style>
+</head>
+<body>
+
+<!-- 第一步：輸入廚房密碼 -->
+<div id="gate">
+  <form id="gform">
+    <h1>晨桌 廚房看板</h1>
+    <p>請輸入廚房密碼。這台裝置會記住，下次不用再輸入。</p>
+    <div class="demo" id="demohint" hidden>目前是<b>試玩模式</b>，密碼是 <b>1234</b>。訂單只存在這台裝置的瀏覽器裡：在同一個瀏覽器另開分頁點餐，這裡就會出現。</div>
+    <input type="password" id="pin" autocomplete="off" inputmode="text" aria-label="廚房密碼" placeholder="廚房密碼">
+    <span id="gerr" hidden></span>
+    <button type="submit">進入看板</button>
+  </form>
+</div>
+
+<!-- 看板 -->
+<div id="board" hidden>
+  <header>
+    <h1>廚房看板<small id="modelabel"></small></h1>
+    <span id="clock">--:--</span>
+    <div class="st" role="group" aria-label="工作站">
+      <button type="button" id="st-all" data-st="all" aria-pressed="true">全部</button>
+      <button type="button" id="st-kitchen" data-st="kitchen" aria-pressed="false">廚房</button>
+      <button type="button" id="st-drink" data-st="drink" aria-pressed="false">飲料台</button>
+    </div>
+    <div class="meta">
+      <span>排序：<b>該開始製作的時間</b>，最急的在最上面</span>
+      <span id="conn">連線中…</span>
+      <button type="button" id="sound">開啟新訂單提示音</button>
+      <button type="button" id="logout">登出</button>
+      <button type="button" id="clear" hidden>清空試玩訂單</button>
+    </div>
+  </header>
+  <main>
+    <section class="col"><h2>待製作 <span id="n-todo">0</span></h2><div class="cards" id="c-todo"></div></section>
+    <section class="col"><h2>製作中 <span id="n-doing">0</span></h2><div class="cards" id="c-doing"></div></section>
+    <section class="col"><h2>完成・等取餐 <span id="n-done">0</span></h2><div class="cards" id="c-done"></div></section>
+  </main>
+  <div class="past"><details id="pastbox"><summary id="pastsum">已取餐 0 張</summary><table><tbody id="past"></tbody></table></details></div>
+</div>
+
+<script src="shop.js"></script>
+<script src="orders.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pad = n => String(n).padStart(2, "0");
+  const hm = ms => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  // 不是今天的時間，前面加上「明天」或日期
+  const when = ms => {
+    const d = new Date(ms), t = new Date(); t.setHours(0, 0, 0, 0);
+    const diff = Math.round((new Date(ms).setHours(0, 0, 0, 0) - t) / 86400000);
+    return (diff === 0 ? "" : diff === 1 ? "明天 " : diff === -1 ? "昨天 " : `${d.getMonth() + 1}/${d.getDate()} `) + hm(ms);
+  };
+  const API = ORDERS;
+  const KEYSTORE = "mt-kitchen-key";
+  let key = "", orders = [], station = "all", seen = null, timer = 0, busy = new Set();
+  let skew = 0;   // 伺服器時間 - 本機時間，避免平板時鐘不準
+
+  // ---------- 密碼 ----------
+  if (API.mode === "demo") { $("demohint").hidden = false; $("clear").hidden = false; }
+  $("modelabel").textContent = API.mode === "demo" ? "試玩模式" : "連線 Google 試算表";
+  try { key = localStorage.getItem(KEYSTORE) || ""; } catch (e) {}
+  $("gform").addEventListener("submit", async e => {
+    e.preventDefault();
+    key = $("pin").value.trim();
+    const r = await fetchList();
+    if (!r) return;
+    try { localStorage.setItem(KEYSTORE, key); } catch (e) {}
+    enter();
+  });
+  function enter() {
+    $("gate").hidden = true;
+    $("board").hidden = false;
+    draw();
+    clearInterval(timer);
+    timer = setInterval(fetchList, API.mode === "demo" ? 3000 : 15000);   // 正式模式每 15 秒更新
+  }
+  $("logout").addEventListener("click", () => {
+    try { localStorage.removeItem(KEYSTORE); } catch (e) {}
+    clearInterval(timer); key = ""; $("pin").value = "";
+    $("board").hidden = true; $("gate").hidden = false;
+  });
+  $("clear").addEventListener("click", () => {
+    if (API.clear && confirmClear()) { API.clear(); fetchList(); }
+  });
+  let armed = 0;
+  function confirmClear() {   // 在頁面上確認，不用瀏覽器的 confirm 視窗
+    if (Date.now() - armed < 4000) return true;
+    armed = Date.now(); $("clear").textContent = "再按一次確認清空";
+    setTimeout(() => $("clear").textContent = "清空試玩訂單", 4000);
+    return false;
+  }
+
+  // ---------- 讀取訂單 ----------
+  async function fetchList() {
+    try {
+      const r = await API.list(key);
+      if (!r.ok) {
+        if (!$("gate").hidden) { $("gerr").hidden = false; $("gerr").textContent = r.error || "讀取失敗"; }
+        else { $("conn").textContent = r.error || "讀取失敗"; $("conn").className = "bad"; }
+        return null;
+      }
+      skew = r.now ? r.now - Date.now() : 0;
+      const ids = new Set(r.orders.map(o => o.id));
+      const fresh = seen ? r.orders.filter(o => !seen.has(o.id)) : [];
+      seen = ids;
+      orders = r.orders;
+      fresh.forEach(o => o._fresh = true);
+      if (fresh.length) beep();
+      $("conn").textContent = `已更新 ${hm(Date.now())}`;
+      $("conn").className = "";
+      if (!$("board").hidden) draw();
+      return r;
+    } catch (e) {
+      const msg = "連不到訂單後台，稍後自動重試";
+      if (!$("gate").hidden) { $("gerr").hidden = false; $("gerr").textContent = msg; }
+      $("conn").textContent = msg; $("conn").className = "bad";
+      return null;
+    }
+  }
+  addEventListener("storage", e => { if (API.mode === "demo" && e.key === "mt-demo-orders" && key) fetchList(); });
+
+  // ---------- 畫面 ----------
+  const stName = {kitchen:"廚房", drink:"飲料"};
+  const next = {"待製作":"製作中", "製作中":"完成", "完成":"已取餐"};
+  const prev = {"製作中":"待製作", "完成":"製作中", "已取餐":"完成"};
+  const goLabel = o => ({"待製作":"開始製作", "製作中":"完成", "完成": o.mode === "內用" ? "已送到桌上" : "客人已取餐"}[o.status]);
+
+  function card(o, now) {
+    const items = o.items.filter(it => station === "all" || it.station === station);
+    const hiddenN = o.items.length - items.length;
+    const mins = Math.round((o.startAt - now) / 60000);
+    let cls = "ok", urg = `還有 ${mins} 分鐘開始`;
+    if (o.status === "待製作") {
+      if (mins <= 0) { cls = "late"; urg = mins === 0 ? "現在開始！" : `該開始了，晚 ${-mins} 分`; }
+      else if (mins <= 5) { cls = "soon"; urg = `${mins} 分鐘內開始`; }
+      else if (mins > 120) { urg = "預約單"; }
+      else if (mins >= 60) { urg = `還有 ${Math.floor(mins / 60)} 小時 ${mins % 60} 分開始`; }
+    } else if (o.status === "製作中") {
+      const left = Math.round((o.pickupAt - now) / 60000);
+      cls = left < 0 ? "late" : left <= 3 ? "soon" : "ok";
+      urg = left < 0 ? `超過取餐時間 ${-left} 分` : `離取餐還有 ${left} 分`;
+    } else { cls = "ok"; urg = o.mode === "內用" ? "請送餐" : "等客人來拿"; }
+    return `<article class="card ${cls} ${o._fresh ? "fresh" : ""}">
+      <div class="top">
+        <div class="no">#${esc(o.id.split("-").pop())}<small>${esc(o.name)}${o.phone ? "・" + esc(o.phone) : ""}</small></div>
+        <span class="mode ${o.mode === "內用" ? "in" : ""}">${o.mode === "內用" ? "內用 桌 " + esc(o.table || "?") : "外帶"}</span>
+      </div>
+      <div class="when">
+        <span>開始 <b>${when(o.startAt)}</b></span>
+        <span>${o.mode === "內用" ? "預計上菜" : "取餐"} <b>${when(o.pickupAt)}</b></span>
+        <span class="urg">${urg}</span>
+      </div>
+      <ul class="items">
+        ${items.map(it => `<li>
+          <div class="it"><span class="q">${it.qty}×</span><span>${esc(it.name)}</span>${station === "all" ? `<span class="s">${stName[it.station] || ""}</span>` : ""}</div>
+          ${it.opts && it.opts.length ? `<div class="opts">${it.opts.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+          ${it.note ? `<div class="nt">${esc(it.note)}</div>` : ""}
+        </li>`).join("")}
+      </ul>
+      ${hiddenN ? `<div class="hidden">另有 ${hiddenN} 項在${station === "kitchen" ? "飲料台" : "廚房"}</div>` : ""}
+      ${o.note ? `<p class="on"><b>整單備註：</b>${esc(o.note)}</p>` : ""}
+      <div class="btns">
+        ${prev[o.status] ? `<button type="button" class="back" data-id="${esc(o.id)}" data-to="${prev[o.status]}" ${busy.has(o.id) ? "disabled" : ""}>退回</button>` : ""}
+        <button type="button" class="go ${o.status === "完成" ? "done" : ""}" data-id="${esc(o.id)}" data-to="${next[o.status]}" ${busy.has(o.id) ? "disabled" : ""}>${goLabel(o)}</button>
+      </div>
+    </article>`;
+  }
+
+  function draw() {
+    const now = Date.now() + skew;
+    $("clock").textContent = hm(now);
+    const vis = orders.filter(o => o.status !== "取消" && (station === "all" || o.items.some(it => it.station === station)));
+    const col = (st, sortBy) => vis.filter(o => o.status === st).sort((a, b) => a[sortBy] - b[sortBy]);
+    const todo = col("待製作", "startAt"), doing = col("製作中", "pickupAt"), done = col("完成", "pickupAt");
+    const fill = (el, n, list, empty) => {
+      $(n).textContent = list.length;
+      $(el).innerHTML = list.length ? list.map(o => card(o, now)).join("") : `<p class="none">${empty}</p>`;
+    };
+    fill("c-todo", "n-todo", todo, "目前沒有要做的單");
+    fill("c-doing", "n-doing", doing, "還沒有開始做的單");
+    fill("c-done", "n-done", done, "沒有等待取餐的單");
+    const past = vis.filter(o => o.status === "已取餐").sort((a, b) => b.updatedAt - a.updatedAt);
+    $("pastsum").textContent = `已取餐 ${past.length} 張`;
+    $("past").innerHTML = past.map(o => `<tr><td>#${esc(o.id.split("-").pop())}</td><td>${esc(o.name)}</td><td>${o.mode}</td><td>${hm(o.updatedAt)}</td>
+      <td><button type="button" data-id="${esc(o.id)}" data-to="完成">退回</button></td></tr>`).join("");
+    orders.forEach(o => delete o._fresh);
+  }
+  setInterval(() => { if (!$("board").hidden) draw(); }, 20000);   // 時間一直在走，急迫程度要跟著更新
+
+  // ---------- 按鈕：改狀態 ----------
+  $("board").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-to]");
+    if (!b) return;
+    const id = b.dataset.id, to = b.dataset.to;
+    const o = orders.find(x => x.id === id);
+    if (!o || busy.has(id)) return;
+    const old = o.status;
+    o.status = to; o.updatedAt = Date.now() + skew;   // 先在畫面上改，感覺比較快
+    busy.add(id); draw();
+    try {
+      const r = await API.setStatus(key, id, to);
+      if (!r.ok) throw new Error(r.error);
+    } catch (err) {
+      o.status = old;
+      $("conn").textContent = `更新失敗：${err.message || "連線問題"}，請再按一次`;
+      $("conn").className = "bad";
+    }
+    busy.delete(id); draw();
+  });
+
+  $("board").querySelector(".st").addEventListener("click", e => {
+    const b = e.target.closest("button[data-st]");
+    if (!b) return;
+    station = b.dataset.st;
+    document.querySelectorAll(".st button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    draw();
+  });
+
+  // ---------- 新訂單提示音（瀏覽器規定要先按一下才能出聲） ----------
+  let ctx = null;
+  $("sound").addEventListener("click", () => {
+    try { ctx = ctx || new AudioContext(); ctx.resume(); beep(); $("sound").textContent = "提示音已開啟"; }
+    catch (e) { $("sound").textContent = "這台裝置不支援提示音"; }
+  });
+  function beep() {
+    if (!ctx) return;
+    [0, .25].forEach(t => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .2);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .22);
+    });
+  }
+
+  // 有記住的密碼就直接進入
+  if (key) fetchList().then(r => r ? enter() : ($("gate").hidden = false));
+}
+</script>
+</body>
+</html>
