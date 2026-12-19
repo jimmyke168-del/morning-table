@@ -105,6 +105,7 @@ ul.items>li{padding:8px 0;border-bottom:1px dashed var(--line)}
   <form id="gform">
     <h1>晨桌 廚房看板</h1>
     <p>請輸入廚房密碼。這台裝置會記住，下次不用再輸入。</p>
+    <div class="demo" id="livehint" hidden><b>正式版</b>：訂單來自 Google 試算表。請輸入你在 Apps Script 設定的密碼（不是 1234）。</div>
     <div class="demo" id="demohint" hidden>目前是<b>試玩模式</b>，密碼是 <b>1234</b>。訂單只存在這台裝置的瀏覽器裡：在同一個瀏覽器另開分頁點餐，這裡就會出現。</div>
     <input type="password" id="pin" autocomplete="off" inputmode="text" aria-label="廚房密碼" placeholder="廚房密碼">
     <span id="gerr" hidden></span>
@@ -155,12 +156,12 @@ ul.items>li{padding:8px 0;border-bottom:1px dashed var(--line)}
     return (diff === 0 ? "" : diff === 1 ? "明天 " : diff === -1 ? "昨天 " : `${d.getMonth() + 1}/${d.getDate()} `) + hm(ms);
   };
   const API = ORDERS;
-  const KEYSTORE = "mt-kitchen-key";
+  const KEYSTORE = API.mode === "demo" ? "mt-kitchen-key-demo" : "mt-kitchen-key";   // 試玩和正式各記各的密碼
   let key = "", orders = [], station = "all", seen = null, timer = 0, busy = new Set();
   let skew = 0;   // 伺服器時間 - 本機時間，避免平板時鐘不準
 
   // ---------- 密碼 ----------
-  if (API.mode === "demo") { $("demohint").hidden = false; $("clear").hidden = false; }
+  if (API.mode === "demo") { $("demohint").hidden = false; $("clear").hidden = false; } else $("livehint").hidden = false;
   $("modelabel").textContent = API.mode === "demo" ? "試玩模式" : "連線 Google 試算表";
   try { key = localStorage.getItem(KEYSTORE) || ""; } catch (e) {}
   $("gform").addEventListener("submit", async e => {
