@@ -13,7 +13,7 @@ window.SHOP = {
 
   // 訂單後台網址（Google Apps Script 部署後拿到的網址，結尾是 /exec）。
   // 留空 "" = 試玩模式：訂單只存在這台裝置的瀏覽器，在同一個瀏覽器打開 kitchen.html 就看得到。
-  orderApi: "",
+  orderApi: "https://script.google.com/macros/s/AKfycbyhO-M7B3ArEmZ1SywlYbfOFzmm2Lp-7pfSdqD6bqqfgA2G63lwU_EudQ4lIJ3WThJmiw/exec",
 
   // 點餐選項：每組可以單選（預設選第一個）或複選（multi）
   optionSets: {
