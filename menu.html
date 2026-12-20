@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- 舊網址（GitHub Pages）自動轉到 Cloudflare 的正式網址 -->
+<script>if (location.hostname.endsWith("github.io")) location.replace("https://morning-table.jimmyke168.workers.dev" + location.pathname.replace(/^\/morning-table/, "") + location.search + location.hash);</script>
+<link rel="canonical" href="https://morning-table.jimmyke168.workers.dev/menu.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晨桌 菜單一覽</title>
+<meta name="claude:search" content="早午餐店的一頁式菜單一覽，像店裡的紙本菜單海報。最上面是附照片和名次的人氣推薦排行，下面每個分類用不同顏色的色塊區分，列出品項、英文名、價格和可選的口味。點任何一道菜會跳到點餐頁直接點，也可以列印成 A4 紙本菜單或傳單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --wood:#5a3a24;--paper:light-dark(#fbf6ef,#1d1611);--card:light-dark(#fff,#261c15);--ink:light-dark(#33241a,#f1e6d8);
+  --muted:light-dark(#76604f,#c4b09c);--line:light-dark(#e6d8c5,#4a3829);--honey:#e7a93b;--best:#c8372d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
+h1,h2,h3{margin:0;line-height:1.15}
+.hand{font-family:Caveat,cursive;font-weight:700}
+.page{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px) 60px}
+
+/* 頁首 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding-bottom:18px;border-bottom:3px double var(--line);margin-bottom:26px}
+.brand h1{font-size:clamp(34px,5vw,52px);font-weight:900;letter-spacing:.06em}
+.brand p{margin:2px 0 0;color:var(--muted)}
+.brand .hand{color:var(--honey);font-size:26px;margin-left:8px;letter-spacing:0}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--wood);background:none;color:var(--ink);font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+.btn.w{background:var(--wood);color:#fbf1e4}
+
+/* 每一區：有顏色的外框和標籤 */
+.zone{position:relative;border:3px solid var(--c);border-radius:20px;padding:34px clamp(14px,2.5vw,26px) 20px;margin:34px 0 0;background:var(--card)}
+.tag{position:absolute;top:-22px;left:50%;translate:-50% 0;background:var(--c);color:#fff;padding:6px 22px;border-radius:10px;white-space:nowrap;display:flex;align-items:baseline;gap:10px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.tag b{font-size:clamp(20px,2.6vw,26px);font-weight:900;letter-spacing:.08em}
+.tag .hand{font-size:22px}
+.zone>p.desc{margin:0 0 16px;text-align:center;color:var(--muted)}
+
+/* 人氣排行 */
+.best{--c:var(--best)}
+.rank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.rank{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.r{position:relative;text-decoration:none;display:flex;flex-direction:column;gap:6px;border-radius:14px;padding:4px}
+.r .ph{position:relative}
+.r img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;border:5px solid var(--card);box-shadow:0 4px 14px rgba(0,0,0,.15);transition:transform .3s}
+.r:hover img{transform:scale(1.04)}
+.no{position:absolute;top:-6px;left:-4px;width:52px;height:52px;display:grid;place-items:center;font:900 26px/1 "Noto Sans TC",sans-serif;color:#5a3300;
+  background:var(--honey);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.r:first-child .no{width:64px;height:64px;font-size:32px}
+.pr{position:absolute;right:2px;bottom:6px;background:var(--best);color:#fff;font-weight:900;font-size:clamp(17px,2vw,21px);padding:4px 12px;border-radius:999px;border:3px solid var(--card)}
+.r h3{font-size:clamp(18px,2vw,21px);font-weight:900;text-align:center;margin-top:4px}
+.r small{display:block;text-align:center;color:var(--muted);font-size:13px;line-height:1.4}
+.r .en{font-family:Caveat,cursive;font-size:19px;text-align:center;color:var(--muted);line-height:1}
+
+/* 分類區 */
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+@media(max-width:820px){.cats{grid-template-columns:minmax(0,1fr)}}
+.zone.full{grid-column:1/-1}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.zone.full .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}
+@media(max-width:820px){.zone.full .list{grid-template-columns:minmax(0,1fr)}}
+.it a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;padding:8px 6px;border-radius:12px}
+.it a:hover{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.it img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.it h3{font-size:17px;font-weight:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.it .letter{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--c);color:var(--c);font-size:13px;font-weight:900;flex:none}
+.it .star{font-size:12px;background:var(--best);color:#fff;border-radius:999px;padding:0 8px;font-weight:700}
+.it .en{font-family:Caveat,cursive;font-size:17px;color:var(--muted);line-height:1}
+.it p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.45}
+.it .opt{color:var(--c);font-weight:700}
+.it b.p{font-size:19px;font-weight:900;color:var(--c)}
+.foot{margin-top:26px;text-align:center;color:var(--muted);font-size:14px}
+
+/* 列印：A4 一頁，拿掉按鈕 */
+@media print{
+  @page{size:A4;margin:10mm}
+  :root{color-scheme:light}
+  body{background:#fff;font-size:12px}
+  .acts,.foot .noprint{display:none}
+  .page{padding:0;max-width:none}
+  .zone{break-inside:avoid;margin-top:26px;padding-top:26px}
+  .top{padding-bottom:8px;margin-bottom:10px}
+  .brand h1{font-size:30px}
+  .zone{margin-top:22px;padding:22px 12px 10px;border-radius:12px}
+  .zone>p.desc{margin-bottom:6px;font-size:11px}
+  .tag{padding:3px 16px;top:-16px}
+  .tag b{font-size:17px}.tag .hand{font-size:16px}
+  .rank{gap:10px}
+  .r img{width:68%;margin:0 auto;border-width:3px;box-shadow:none}
+  .r small{display:none}
+  .no{width:36px;height:36px;font-size:18px}.r:first-child .no{width:44px;height:44px;font-size:22px}
+  .pr{font-size:13px;padding:2px 8px;right:14%}
+  .r h3{font-size:14px}
+  .it a{padding:3px;gap:8px;grid-template-columns:36px minmax(0,1fr) auto}
+  .it img{width:36px;height:36px}
+  .it h3{font-size:13px}.it .en{font-size:13px}.it p{font-size:10px}.it b.p{font-size:14px}
+  .foot{margin-top:8px;font-size:10px}
+  /* 紙張比較窄會套到手機排版，列印時固定用兩欄 */
+  .rank{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .cats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 14px}
+  .zone.full .list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 14px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>晨桌<span class="hand">Morning Table</span></h1>
+      <p>西式早午餐・所有餐點現點現做</p>
+    </div>
+    <div class="acts">
+      <a class="btn w" id="orderlink" href="index.html#menu">線上點餐</a>
+      <button type="button" class="btn" id="print">列印菜單</button>
+    </div>
+  </header>
+
+  <section class="zone best" aria-labelledby="best-h">
+    <div class="tag"><b id="best-h">人氣推薦</b><span class="hand">Best</span></div>
+    <p class="desc">不知道點什麼？從第一名開始就對了。</p>
+    <div class="rank" id="rank"></div>
+  </section>
+
+  <div class="cats" id="cats"></div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script src="shop.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const {menu, cats, optionSets} = SHOP;
+  const keep = location.search;   // 保留 ?demo 之類的參數
+  const orderUrl = name => `index.html${keep ? keep + "&" : "?"}item=${encodeURIComponent(name)}`;
+  $("orderlink").href = `index.html${keep}#menu`;
+
+  // 這道菜要選的口味（只列單選，例如冰量、甜度；「調整」這類小要求在點餐時再選，菜單上不列，比較清爽）
+  const optText = m => (optionSets[m.opts] || []).filter(g => !g.multi).map(g => `${g.name}：${g.choices.join("／")}`).join("；");
+
+  // 人氣排行
+  const ranked = menu.filter(m => m.rank).sort((a, b) => a.rank - b.rank);
+  $("rank").innerHTML = ranked.map(m => `
+    <a class="r" href="${orderUrl(m.name)}">
+      <div class="ph"><img src="img/${m.img}.jpg" alt="${m.name}"><span class="no">${m.rank}</span><span class="pr">$${m.price}</span></div>
+      <h3>${m.name}</h3>
+      <span class="en">${m.en}</span>
+      <small>${m.desc}</small>
+    </a>`).join("");
+
+  // 分類：每一類一個顏色；品項多的分類佔滿整排
+  let n = 0;
+  $("cats").innerHTML = cats.map(c => {
+    const items = menu.filter(m => m.cat === c.name);
+    return `<section class="zone ${items.length > 4 ? "full" : ""}" style="--c:${c.color || "#5a3a24"}">
+      <div class="tag"><b>${c.name}</b><span class="hand">${c.en || ""}</span></div>
+      <p class="desc">${c.desc}</p>
+      <ul class="list">${items.map(m => `
+        <li class="it"><a href="${orderUrl(m.name)}">
+          <img src="img/${m.img}.jpg" alt="">
+          <div>
+            <h3><span class="letter">${String.fromCharCode(65 + n++)}</span>${m.name}${m.rank ? `<span class="star">人氣 No.${m.rank}</span>` : ""}</h3>
+            <span class="en">${m.en}</span>
+            <p>${m.desc}${optText(m) ? `<br><span class="opt">可選</span> ${optText(m)}` : ""}</p>
+          </div>
+          <b class="p">$${m.price}</b>
+        </a></li>`).join("")}
+      </ul>
+    </section>`;
+  }).join("");
+
+  $("foot").innerHTML = `點任何一道菜就能線上點餐<span class="noprint">・也可以列印成紙本菜單</span>`;
+  $("print").addEventListener("click", () => { try { print(); } catch (e) {} });
+}
+</script>
+</body>
+</html>

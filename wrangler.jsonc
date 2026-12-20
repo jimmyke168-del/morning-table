@@ -3,7 +3,7 @@
   "name": "morning-table",
   "compatibility_date": "2025-09-01",
   "build": {
-    "command": "rm -rf dist && mkdir dist && cp -r index.html dark.html kitchen.html services.html shop.js orders.js img dist/"
+    "command": "rm -rf dist && mkdir dist && cp -r index.html dark.html kitchen.html services.html menu.html shop.js orders.js img dist/"
   },
   "assets": {
     "directory": "./dist"

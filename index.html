@@ -291,6 +291,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
     <ul>
       <li><a href="#news">最新消息</a></li>
       <li><a href="#menu">線上點餐</a></li>
+      <li><a href="menu.html" id="menulink">菜單一覽</a></li>
       <li><a href="#story">我們的堅持</a></li>
       <li><a href="#visit">來店資訊</a></li>
     </ul>
@@ -854,6 +855,16 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
     : "送出後，店家的廚房看板會馬上收到你的訂單。";
   newOrderNo();
   drawCart();
+
+  // ---- 從「菜單一覽」點過來（?item=菜名）：直接打開那道菜 ----
+  const want = new URLSearchParams(location.search).get("item");
+  if (want && byName(want)) {
+    document.getElementById("menu").scrollIntoView();
+    openItem(want, menu, true);
+  }
+  // 菜單一覽的連結保留 ?demo
+  const ml = document.getElementById("menulink");
+  if (ml && /[?&]demo\b/.test(location.search)) ml.href = "menu.html?demo";
 
   // ---- 回到頂端 ----
   const up = $("up");
