@@ -34,7 +34,7 @@ window.ORDERS = (() => {
       const list = load();
       const now = Date.now(), d = new Date(now);
       const today = pad(d.getMonth() + 1) + pad(d.getDate());
-      const n = list.filter(x => x.id.startsWith(today + "-")).length + 1;
+      const n = list.filter(x => x.id.startsWith(today + "-")).reduce((m, x) => Math.max(m, parseInt(x.id.split("-")[1], 10) || 0), 0) + 1;
       const id = `${today}-${String(n).padStart(3, "0")}`;
       const prep = Math.max(1, o.prep | 0);
       const pickupAt = o.mode === "外帶" ? Number(o.pickupAt) || now : now + prep * 60000;
