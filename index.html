@@ -261,6 +261,16 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
 .send .btn{width:100%}
 .lineg{background:#06c755;border-color:#06c755;color:#fff}
 .lineg[aria-disabled=true]{background:var(--line);border-color:var(--line);color:var(--ink);cursor:not-allowed}
+#linepv{width:min(420px,calc(100% - 24px));border-radius:22px;overflow:hidden}
+.lp-top{background:#2f3b4c;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.lp-top b{flex:1;font-size:16px}
+.lp-top small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.lp-top button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px;cursor:pointer}
+.lp-chat{background:#8eaad6;padding:18px 14px;max-height:min(55vh,460px);overflow:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.lp-chat time{font-size:11px;color:#2f3b4c}
+.lp-bubble{background:#a6e27a;color:#1b2a12;border-radius:18px 4px 18px 18px;padding:12px 14px;max-width:92%;white-space:pre-wrap;font-size:14px;line-height:1.55;margin:0;font-family:inherit}
+.lp-reply{align-self:flex-start;background:#fff;color:#222;border-radius:4px 18px 18px 18px;padding:10px 14px;font-size:14px;max-width:80%}
+.lp-note{padding:14px 18px 18px;font-size:13px;color:var(--muted);margin:0;background:var(--card)}
 .err{color:#b3261e;font-weight:700;margin:0}
 .donebox{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}
 .donebox h3{font-size:28px}
@@ -465,6 +475,17 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
   </div>
 </dialog>
 
+<!-- LINE 送單預覽（店家還沒設定 LINE 官方帳號時顯示） -->
+<dialog id="linepv" aria-label="LINE 訊息預覽">
+  <div class="lp-top"><b>店家的 LINE 官方帳號<small>預覽：店家會收到這則訊息</small></b><button type="button" id="lp-x" aria-label="關閉">×</button></div>
+  <div class="lp-chat">
+    <time id="lp-time"></time>
+    <pre class="lp-bubble" id="lp-msg"></pre>
+    <div class="lp-reply">收到您的訂單了，謝謝！（店家回覆範例）</div>
+  </div>
+  <p class="lp-note">這是預覽，沒有傳給任何人。店家申請 LINE 官方帳號、把 ID 填進網站後，這顆按鈕會直接打開 LINE，訂單內容已經打好，客人按「傳送」就完成。</p>
+</dialog>
+
 <a class="switch" href="dark.html">切換：深色高級版 →</a>
 
 <script src="shop.js"></script>
@@ -665,7 +686,14 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
 
   // 訂單編號：日期 + 時間 + 2 位隨機數，例如 1220-0815-37
   let orderNo = "";
-  const newOrderNo = () => { if (!SHOP.line) { orderNo = "送出後產生"; return; } const d = new Date(); orderNo = `${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}-${pad(Math.floor(Math.random() * 100))}`; };
+  // 用訂單系統送出時，編號由系統給；用 LINE 傳時沒有經過系統，所以自己產生一個（日期-時間-亂數）
+  let lineNo = "";
+  const newOrderNo = () => {
+    const d = new Date();
+    lineNo = `${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}-${pad(Math.floor(Math.random() * 100))}`;
+    orderNo = "送出後產生";
+  };
+  const lineText = () => $("preview").textContent.replace("#送出後產生", "#" + lineNo);
 
   function drawCart() {
     const n = cart.reduce((s, l) => s + l.qty, 0);
@@ -744,7 +772,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
     $("est").innerHTML = est;
     if (!$("err").hidden) { const m = check(); $("err").hidden = !m; $("err").textContent = m; }   // 填好了就把錯誤訊息拿掉
     $("sendline").href = SHOP.line
-      ? `https://line.me/R/oaMessage/${encodeURIComponent(SHOP.line)}/?${encodeURIComponent(text)}`
+      ? `https://line.me/R/oaMessage/${encodeURIComponent(SHOP.line)}/?${encodeURIComponent(lineText())}`
       : "#cart";
   }
   $("checkout").addEventListener("input", updateOrder);
@@ -753,9 +781,20 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
     const msg = check();
     $("err").hidden = !msg;
     $("err").textContent = msg;
-    if (msg || !SHOP.line) { e.preventDefault(); return; }
+    if (msg) { e.preventDefault(); return; }
+    if (!SHOP.line) {   // 還沒設定店家 LINE：只顯示預覽，不打開 LINE
+      e.preventDefault();
+      if (!SHOP.linePreview) return;
+      updateOrder();
+      $("lp-msg").textContent = lineText();   // 只當文字，不當 HTML
+      $("lp-time").textContent = hm(new Date());
+      $("linepv").showModal();
+      return;
+    }
     updateOrder();
   });
+  $("lp-x").addEventListener("click", () => $("linepv").close());
+  $("linepv").addEventListener("click", e => { if (e.target === $("linepv")) $("linepv").close(); });
 
   // ---- 送出訂單到訂單系統（Google 試算表，或試玩模式存在瀏覽器） ----
   $("submit").addEventListener("click", async () => {
@@ -795,7 +834,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
   });
   $("again").addEventListener("click", () => cartDlg.close());
   $("copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText($("preview").textContent); $("copy").textContent = "已複製 ✓"; }
+    try { await navigator.clipboard.writeText(lineText()); $("copy").textContent = "已複製 ✓"; }
     catch (e) { $("copy").textContent = "無法自動複製，請手動選取上面的文字"; }
     setTimeout(() => $("copy").textContent = "複製訂單文字", 2500);
   });
@@ -808,7 +847,8 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--honey)}
   });
   $("cartx").addEventListener("click", () => cartDlg.close());
   cartDlg.addEventListener("click", e => { if (e.target === cartDlg) cartDlg.close(); });
-  $("sendline").hidden = !SHOP.line;   // 有設定店家 LINE 才顯示
+  $("sendline").hidden = !SHOP.line && !SHOP.linePreview;   // 有設定店家 LINE，或開了預覽，才顯示
+  if (!SHOP.line && SHOP.linePreview) $("sendline").textContent = "改用 LINE 傳給店家（預覽）";
   $("sendhint").textContent = ORDERS.mode === "demo"
     ? "試玩模式：訂單只存在這台裝置的瀏覽器裡，不會傳給任何店家。送出後可以打開廚房看板看看。"
     : "送出後，店家的廚房看板會馬上收到你的訂單。";

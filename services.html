@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://morning-table.jimmyke168.workers.dev/services.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小店網站與線上點餐 服務介紹</title>
-<meta name="claude:search" content="接案網頁設計的服務介紹頁，給餐飲小店老闆看。說明可以做形象網站、線上點餐和廚房訂單看板，附手機和平板的實際畫面截圖、可以試玩的示範網站、三種價格方案、合作流程與常見問題。像接案者的作品集或報價單。">
+<meta name="claude:search" content="接案網頁設計的服務介紹頁，給餐飲小店老闆看。說明可以做形象網站、線上點餐、廚房訂單看板和每日營業統計，附手機和平板的實際畫面截圖、可以試玩的示範網站、三種價格方案、合作流程與常見問題。像接案者的作品集或報價單。">
 <meta name="description" content="幫餐飲小店做形象網站、線上點餐和廚房訂單看板。不用月費、不抽成，訂單存在你自己的 Google 試算表。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +67,23 @@ h2{font-size:clamp(28px,4vw,42px);margin:12px 0 14px}
 .feat .shot{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .feat .shot.p{max-width:300px;justify-self:center;border:6px solid #121212;border-radius:26px}
 .feat .shot.p img{aspect-ratio:1/1.6;object-fit:cover;object-position:top}
+.sheet{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);font-size:14px}
+.sh-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#188038;color:#fff}
+.sh-bar span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.5)}
+.sh-bar b{margin-left:8px}
+.sh-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.sh-kpi div{padding:12px;border-right:1px solid var(--line)}
+.sh-kpi div:last-child{border-right:0}
+.sh-kpi small{display:block;color:var(--muted);font-size:13px}
+.sh-kpi b{font-size:clamp(17px,2.2vw,22px)}
+.sh-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:12px}
+.sh-cols table{width:100%;border-collapse:collapse}
+.sh-cols caption{text-align:left;font-weight:700;padding-bottom:4px}
+.sh-cols th,.sh-cols td{border:1px solid var(--line);padding:4px 6px;text-align:left}
+.sh-cols th{background:var(--panel);font-weight:500}
+.sh-cols td:not(:first-child),.sh-cols th:not(:first-child){text-align:right}
+.sheet figcaption{font-size:13px;color:var(--muted);padding:0 12px 10px}
+@media(max-width:520px){.sh-cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.feat{grid-template-columns:minmax(0,1fr)}.feat .shot{order:-1}}
 
 /* 試玩 */
@@ -158,8 +175,8 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--muted)}
 
 <section class="band">
   <div class="wrap">
-    <h2>我可以幫你做的三件事</h2>
-    <p class="lead">可以只做第一項，也可以三項一起做。以下畫面都是實際做好、可以操作的系統。</p>
+    <h2>我可以幫你做的四件事</h2>
+    <p class="lead">可以只做形象網站，也可以全部一起做。以下畫面都是實際做好、可以操作的系統。</p>
 
     <div class="feat">
       <div>
@@ -199,6 +216,34 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--muted)}
         </ul>
       </div>
       <div class="shot"><img src="img/portfolio/kitchen.jpg" alt="廚房看板：訂單分成待製作、製作中、完成三欄，快來不及的標成紅色"></div>
+    </div>
+
+    <div class="feat">
+      <div>
+        <h3>每日營業統計</h3>
+        <p>每張訂單自動存進你自己的 Google 試算表，打開就看得到今天賣了多少，不用再手動記帳。</p>
+        <ul>
+          <li>今日<b>訂單數、營業額、客單價</b>，下單後馬上更新</li>
+          <li>每天的營業額一覽，新的在最上面</li>
+          <li>最近 30 天<b>熱銷排行</b>：哪道菜賣最好，進貨、出新品都有依據</li>
+          <li>取消的單自動不算；也能下載成 Excel 給會計</li>
+        </ul>
+      </div>
+      <figure class="sheet" aria-label="每日統計試算表的示意畫面">
+        <div class="sh-bar"><span></span><span></span><span></span><b>每日統計</b></div>
+        <div class="sh-kpi">
+          <div><small>今日訂單數</small><b>42</b></div>
+          <div><small>今日營業額</small><b>NT$6,580</b></div>
+          <div><small>今日客單價</small><b>NT$157</b></div>
+        </div>
+        <div class="sh-cols">
+          <table><caption>每日營業額</caption><thead><tr><th>日期</th><th>單數</th><th>營業額</th></tr></thead>
+            <tbody><tr><td>12/20</td><td>42</td><td>6,580</td></tr><tr><td>12/19</td><td>38</td><td>5,910</td></tr><tr><td>12/18</td><td>35</td><td>5,420</td></tr></tbody></table>
+          <table><caption>熱銷排行（30 天）</caption><thead><tr><th>品項</th><th>份數</th></tr></thead>
+            <tbody><tr><td>培根炒蛋沙拉盤</td><td>312</td></tr><tr><td>招牌奶茶</td><td>287</td></tr><tr><td>莓果法式吐司</td><td>204</td></tr></tbody></table>
+        </div>
+        <figcaption>示意畫面，數字為範例</figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -244,6 +289,7 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--muted)}
           <li>形象網站全部內容</li>
           <li>購物車、外帶／內用、每份餐點備註、口味選項</li>
           <li>訂單送到你的 LINE 或 Google 試算表</li>
+          <li><b>每日營業額、熱銷排行</b>自動統計</li>
           <li>修改 <b>2 次</b>，約 <b>7 天</b>完成</li>
         </ul>
       </div>
@@ -253,6 +299,7 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--muted)}
         <ul>
           <li>網站 ＋ 線上點餐全部內容</li>
           <li>廚房訂單看板：自動排序、工作站、提示音</li>
+          <li>每日營業額、熱銷排行自動統計</li>
           <li>到店或視訊教學 <b>1 次</b>，教店員怎麼用</li>
           <li>修改 <b>3 次</b>，約 <b>10 天</b>完成</li>
         </ul>
