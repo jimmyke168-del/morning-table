@@ -163,7 +163,7 @@ function buildStats() {
   sh.getRange('B3').setFormula('=COUNTIFS(' + O + '!B:B,">="&TODAY(),' + O + '!B:B,"<"&TODAY()+1,' + O + '!M:M,"<>取消")');
   sh.getRange('B4').setFormula('=SUMIFS(' + O + '!L:L,' + O + '!B:B,">="&TODAY(),' + O + '!B:B,"<"&TODAY()+1,' + O + '!M:M,"<>取消")');
   sh.getRange('B5').setFormula('=IFERROR(ROUND(B4/B3),0)');
-  sh.getRange('B6').setFormula('=IFERROR(INDEX(QUERY(' + I + '!A:G,"select C, sum(D) where C is not null and G <> \'取消\' and toDate(B) = date \'"&' + today + '&"\' group by C order by sum(D) desc limit 1",0),1,1),"—")');
+  sh.getRange('B6').setFormula('=IFERROR(INDEX(QUERY(' + I + '!A:G,"select C, sum(D) where C is not null and G <> \'取消\' and toDate(B) = date \'"&' + today + '&"\' group by C order by sum(D) desc limit 1 label C \'\', sum(D) \'\'",0),1,1),"—")');   // label 空白 = 不要表頭列
   sh.getRange('A8').setValue('每日營業額（新的在上面）');
   sh.getRange('A9').setFormula('=IFERROR(QUERY(' + O + '!A:M,"select toDate(B), count(A), sum(L), sum(L)/count(A) where A is not null and M <> \'取消\' group by toDate(B) order by toDate(B) desc label toDate(B) \'日期\', count(A) \'訂單數\', sum(L) \'營業額\', sum(L)/count(A) \'客單價\' format toDate(B) \'yyyy/mm/dd\', sum(L) \'#,##0\', sum(L)/count(A) \'#,##0\'",1),"還沒有訂單")');
   sh.getRange('F8').setValue('熱銷排行（最近 30 天）');
@@ -173,6 +173,7 @@ function buildStats() {
   sh.getRange('A3:A6').setFontWeight('bold');
   sh.getRange('B3:B6').setFontSize(14);
   sh.getRange('B4:B5').setNumberFormat('"NT$"#,##0');
+  sh.getRange('A10:A1000').setNumberFormat('yyyy/mm/dd');   // QUERY 的 format 在試算表裡不一定生效，直接設定日期格式
   sh.setColumnWidth(1, 130);
   sh.setColumnWidth(6, 180);
 }
