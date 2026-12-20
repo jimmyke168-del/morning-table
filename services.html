@@ -308,7 +308,8 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--muted)}
 {
   // ★ 在這裡填你的聯絡方式，留空的項目不會顯示
   const CONTACT = {
-    name: "",      // 你的名字或工作室名稱，例如 "小羽 網頁設計"
+    name: "小羽 工作室",      // 你的名字或工作室名稱
+    phone: "0928-062-335",   // 電話
     line: "",      // 你的 LINE ID
     email: "",     // 你的 Email
     area: "",      // 服務地區，例如 "台中，可到店討論；其他地區視訊"
@@ -316,6 +317,7 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--muted)}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const rows = [
     ["聯絡人", CONTACT.name && esc(CONTACT.name)],
+    ["電話", CONTACT.phone && `<a href="tel:${esc(CONTACT.phone.replace(/[^0-9+]/g, ""))}">${esc(CONTACT.phone)}</a>`],
     ["LINE", CONTACT.line && esc(CONTACT.line)],
     ["Email", CONTACT.email && `<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>`],
     ["服務地區", CONTACT.area && esc(CONTACT.area)],
